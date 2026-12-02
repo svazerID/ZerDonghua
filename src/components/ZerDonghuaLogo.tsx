@@ -39,10 +39,10 @@ export const ZerDonghuaLogo: React.FC<ZerDonghuaLogoProps> = ({
     <div className={`flex items-center gap-2.5 sm:gap-3 group select-none ${className}`}>
       {/* Logo mark */}
       <div
-        className={`relative ${iconSizeMap[size]} rounded-2xl bg-accent p-[1.5px] shadow-sm group-hover:shadow-md transition-all duration-300 group-hover:scale-105 shrink-0`}
+        className={`relative ${iconSizeMap[size]} rounded-card bg-accent p-[1.5px] transition-colors duration-300 shrink-0`}
       >
         {/* Background dark shield with subtle radial gradient */}
-        <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center overflow-hidden relative">
+        <div className="w-full h-full bg-surface rounded-[10px] flex items-center justify-center overflow-hidden relative">
           <Image
             src="/icon.png"
             alt="ZerDonghua"
@@ -67,7 +67,7 @@ export const ZerDonghuaLogo: React.FC<ZerDonghuaLogoProps> = ({
           </span>
           {showBadge && (
             <span
-              className={`${badgeSizeMap[size]} font-black uppercase rounded-md bg-accent text-white tracking-widest shadow-sm border border-line-strong leading-tight`}
+              className={`${badgeSizeMap[size]} font-black uppercase rounded-[4px] bg-accent text-white tracking-wider leading-tight`}
             >
               HD
             </span>
