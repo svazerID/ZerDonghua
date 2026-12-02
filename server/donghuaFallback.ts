@@ -481,6 +481,7 @@ export const FALLBACK_SCHEDULE: Record<string, any[]> = {
 
 export function getFallbackDetail(slug: string) {
   return {
+    isFallback: true,
     title: slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
     cover: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjU2MCIgdmlld0JveD0iMCAwIDQwMCA1NjAiIHhtbG5zPSJodHRwZi5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiMxYjFiMjMiLz48dGV4dCB4PSI1MCUiIHk9IjUzJSIgZm9udC1zaXplPSIxMiIgZm9udC1mYW1pbHk9Ik1vbm9zY3BlLHNucy1zZXJpZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzYyNjI2OSI+Tm8gQ292ZXI8L3RleHQ+PC9zdmc+",
     synopsis: "Petualangan kultivasi epik dunia donghua dengan animasi 3D memukau, pertarungan kekuatan spiritual dahsyat, serta teknik bela diri legendaris.",
@@ -514,6 +515,7 @@ export function getFallbackDetail(slug: string) {
 export function getFallbackEpisode(slug: string) {
   const baseTitle = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   return {
+    isFallback: true,
     title: baseTitle,
     series: {
       name: baseTitle.replace(/Episode \d+.*/i, '').trim() || "Donghua Series",

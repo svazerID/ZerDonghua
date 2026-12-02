@@ -68,13 +68,16 @@ export const ContinueWatchingSection: React.FC<ContinueWatchingSectionProps> = (
                 <p className="text-[11px] text-accent-soft font-medium truncate">
                   {item.episodeNumber ? `Ep ${item.episodeNumber}` : item.title}
                 </p>
-                {/* Progress bar */}
-                <div className="w-24 h-1 bg-line rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-accent rounded-full"
-                    style={{ width: `${Math.max(item.progressPercent || 25, 10)}%` }}
-                  />
-                </div>
+                {/* Progress bar — only when a real progress value exists;
+                    a fake width made untouched episodes look half-watched. */}
+                {item.progressPercent > 0 && (
+                  <div className="w-24 h-1 bg-line rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-accent rounded-full"
+                      style={{ width: `${Math.min(item.progressPercent, 100)}%` }}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

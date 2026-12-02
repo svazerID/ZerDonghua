@@ -1,3 +1,55 @@
+# FIX_LOG — Deep link SSR, 404 sungguhan, pencarian deterministik, riwayat menonton
+
+**Tanggal:** 2026-12-02
+**Komponen:** `src/app/[slug]/page.tsx` (baru, menggantikan `[...slug]`),
+`src/app/not-found.tsx` (baru), `src/app/page.tsx`, `src/App.tsx`,
+`src/lib/routing.ts` + `routing.test.ts` (baru), `src/lib/donghuaServer.ts`,
+`server/donghuaFallback.ts`, `DetailsModal`, `WatchModal`, `SearchModal`,
+`ContinueWatchingSection`, `WatchlistDrawer`
+**Severity:** High (deep link & soft-404)
+
+---
+
+## Symptom
+- Membuka `/battle-through-the-heavens-season-5` (reload, share, atau tab
+  baru) menampilkan beranda dengan modal, bukan halaman seri. Tanpa JS isinya
+  kosong.
+- Slug ngawur (`/tidak-ada-12345/`) menampilkan beranda (soft-404) dengan
+  judul tab palsu dan data fallback statis.
+- Pencarian tidak deterministik: query sama bisa memberi 8 hasil lalu 0.
+- "Lanjutkan Menonton" sudah berisi sebelum menonton, bisa duplikat untuk
+  episode yang sama, dengan progress bar 40% palsu.
+
+## Root Cause
+1. `src/app/[...slug]/page.tsx` adalah catch-all yang selalu merender
+   beranda; view detail/episode hanya dibuka klien setelah hidrasi.
+2. `getAnichinDetail` gagal untuk slug tak dikenal → `getFallbackDetail`
+   mengisi data palsu (12 episode), sehingga server tidak bisa membedakan
+   "tidak ada" dari "ada".
+3. `getDonghua('search')` melempar ke fallback statis setiap kali 0 hasil,
+   padahal 0 hasil adalah jawaban sah; hasil jadi bergantung cache per-isolate.
+4. `WatchModal` memanggil `onSaveHistory` begitu fetch episode selesai, dan
+   `App.tsx` meng-hardcode `progressPercent: 40` serta dedup hanya per `slug`.
+
+## Fix
+- Route `/[slug]`: `getDonghua('detail' | 'episode')` di server, `notFound()`
+  bila data kosong/fallback; `DetailsModal`/`WatchModal`/`SearchModal` diimpor
+  eager dan menerima `initialData` sehingga HTML pertama sudah berisi.
+  `/?s=` merender hasil pencarian di server.
+- `getFallbackDetail`/`getFallbackEpisode` menandai `isFallback: true`;
+  `routing.ts` menganggapnya kosong (404), slug tak dikenal tidak lagi tampak
+  seperti halaman nyata.
+- `search`: 0 hasil dikembalikan apa adanya; fallback hanya saat error.
+- Riwayat disimpan `WatchModal` hanya setelah mirror playable tampil, dedup
+  `seriesSlug + episodeNumber`, `progressPercent: 0`; progress bar hanya
+  dirender jika progress nyata ada.
+
+## Catatan
+- Route catch-all diganti route satu segmen: URL bersarang (`/a/b`) kini 404.
+- Saat verifikasi (2026-12-02) `anichin.my` membalas Cloudflare 403 dari host
+  ini, jadi jalur data-sukses diuji dengan memaksa fallback; jalur 404 dan
+  `/?s=` diverifikasi lewat `next start` + `curl`.
+
 # FIX_LOG — Rombak frontend editorial (anti AI-slop)
 
 **Tanggal:** 2026-12-02

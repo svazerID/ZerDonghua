@@ -271,10 +271,10 @@ export async function getDonghua(
           ? 'Battle Through the Heavens'
           : queryStr;
         const anichinResult = await anichin.getAnichinSearch(effectiveQuery, Number(page));
+        // 0 results is a valid answer ("nothing matched"), not a failure.
+        // Throwing here made the result depend on the per-isolate cache,
+        // so the same query returned 8 hits and later 0.
         result = normalizeAnichinSearch(anichinResult);
-        if (!result.results || result.results.length === 0) {
-          throw new Error('anichin search empty');
-        }
       } catch (anichinErr) {
         console.warn('anichin search failed, using static fallback:', anichinErr);
         const filtered = FALLBACK_HOME.popularToday.filter(

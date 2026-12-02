@@ -17,6 +17,9 @@ import { motion } from 'motion/react';
 
 interface DetailsModalProps {
   slug: string;
+  // Data already fetched by the server for a deep link; the modal skips its
+  // own fetch when this is present.
+  initialData?: DonghuaDetail | null;
   onClose: () => void;
   onWatchEpisode: (episodeSlug: string, title?: string) => void;
   onToggleBookmark: (item: DonghuaCardItem) => void;
@@ -25,17 +28,24 @@ interface DetailsModalProps {
 
 export const DetailsModal: React.FC<DetailsModalProps> = ({
   slug,
+  initialData,
   onClose,
   onWatchEpisode,
   onToggleBookmark,
   isBookmarked
 }) => {
-  const [detail, setDetail] = useState<DonghuaDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [detail, setDetail] = useState<DonghuaDetail | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slug) return;
+    if (initialData) {
+      setDetail(initialData);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
 

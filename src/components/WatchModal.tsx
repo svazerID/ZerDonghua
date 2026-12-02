@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Play,
@@ -26,6 +26,9 @@ const isMirrorDead = (m?: MirrorLike | null): boolean =>
 
 interface WatchModalProps {
   slug: string;
+  // Data already fetched by the server for a deep link; the modal skips its
+  // own fetch when this is present.
+  initialData?: DonghuaStreamData | null;
   initialTitle?: string;
   onClose: () => void;
   onOpenDetail: (seriesSlug: string) => void;
@@ -42,19 +45,28 @@ interface WatchModalProps {
 
 export const WatchModal: React.FC<WatchModalProps> = ({
   slug,
+  initialData,
   initialTitle,
   onClose,
   onOpenDetail,
   onPlayEpisode,
   onSaveHistory
 }) => {
-  const [streamData, setStreamData] = useState<DonghuaStreamData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Seeded from the server payload on a deep link, so the SSR HTML already
+  // carries the player/title instead of a spinner.
+  const [streamData, setStreamData] = useState<DonghuaStreamData | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
-  const [selectedMirrorIndex, setSelectedMirrorIndex] = useState<number>(0);
+  const [selectedMirrorIndex, setSelectedMirrorIndex] = useState<number>(() => {
+    const mirrors = initialData?.mirrors ?? [];
+    const idx = mirrors.findIndex((m) => !isMirrorDead(m));
+    return idx >= 0 ? idx : 0;
+  });
   const [theaterMode, setTheaterMode] = useState<boolean>(false);
   const [homeData, setHomeData] = useState<DonghuaHomeData | null>(null);
-  const [relatedEpisodes, setRelatedEpisodes] = useState<any[]>([]);
+  const [relatedEpisodes, setRelatedEpisodes] = useState<any[]>(
+    (initialData as any)?.relatedEpisodes ?? []
+  );
   const [popularTab, setPopularTab] = useState<'weekly' | 'monthly' | 'allTime'>('weekly');
 
   // Lazy-load home data once for the "Latest / Populer / Genre" rails.
@@ -70,8 +82,16 @@ export const WatchModal: React.FC<WatchModalProps> = ({
     setSelectedMirrorIndex(idx >= 0 ? idx : 0);
   };
 
+  // Slug whose data came from the server payload; its fetch is skipped once so
+  // the deep-link HTML and the first client render agree.
+  const seededFor = useRef<string | null>(initialData ? slug : null);
+
   useEffect(() => {
     if (!slug) return;
+    if (seededFor.current === slug) {
+      seededFor.current = null;
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -84,20 +104,6 @@ export const WatchModal: React.FC<WatchModalProps> = ({
           setRelatedEpisodes((data as any).relatedEpisodes);
         }
         selectFirstPlayable(data);
-        if (data) {
-          // Extract episode number
-          const epMatch = data.title.match(/Episode\s*(\d+)/i) || slug.match(/episode-(\d+)/i);
-          const epNum = epMatch ? epMatch[1] : '1';
-
-          onSaveHistory({
-            slug: slug,
-            seriesSlug: data.series?.slug || slug.replace(/-episode-\d+.*/i, ''),
-            title: data.title,
-            seriesTitle: data.series?.name || data.title.replace(/Episode \d+.*/i, '').trim(),
-            cover: (data as any).relatedEpisodes?.[0]?.cover || data.recommended?.[0]?.cover || '',
-            episodeNumber: epNum
-          });
-        }
       })
       .catch((err) => {
         console.error('Failed to load episode stream:', err);
@@ -112,6 +118,27 @@ export const WatchModal: React.FC<WatchModalProps> = ({
     allMirrors[selectedMirrorIndex] && !isMirrorDead(allMirrors[selectedMirrorIndex])
       ? allMirrors[selectedMirrorIndex]
       : playableMirrors[0];
+
+  // History is written only once a player is actually on screen. Fetching an
+  // episode with no usable mirror is not "watched", and opening the modal
+  // then closing it before the stream loads must not add an entry.
+  const savedHistoryFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!streamData || !currentMirror || !slug) return;
+    if (savedHistoryFor.current === slug) return;
+    savedHistoryFor.current = slug;
+
+    const epMatch = streamData.title.match(/Episode\s*(\d+)/i) || slug.match(/episode-(\d+)/i);
+    onSaveHistory({
+      slug,
+      seriesSlug: streamData.series?.slug || slug.replace(/-episode-\d+.*/i, ''),
+      title: streamData.title,
+      seriesTitle:
+        streamData.series?.name || streamData.title.replace(/Episode \d+.*/i, '').trim(),
+      cover: (streamData as any).relatedEpisodes?.[0]?.cover || streamData.recommended?.[0]?.cover || '',
+      episodeNumber: epMatch ? epMatch[1] : '1'
+    });
+  }, [streamData, currentMirror, slug, onSaveHistory]);
 
   const seriesSlug =
     streamData?.series?.slug || slug.replace(/-episode-\d+.*$/i, '');

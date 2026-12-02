@@ -11,6 +11,9 @@ interface SearchModalProps {
   // back/forward restore). Read only when the modal opens, never while
   // the user is typing, so typing is never clobbered by a re-render.
   initialQuery?: string;
+  // Results already fetched by the server for /?s=; used once for the
+  // matching query instead of re-fetching the same thing on mount.
+  initialData?: { results?: DonghuaCardItem[] } | null;
   onClose: () => void;
   onSelectDetail: (slug: string) => void;
   onWatch: (slug: string, title?: string) => void;
@@ -30,14 +33,20 @@ const TRENDING_SEARCHES = [
 export const SearchModal: React.FC<SearchModalProps> = ({
   isOpen,
   initialQuery,
+  initialData,
   onClose,
   onSelectDetail,
   onWatch
 }) => {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<DonghuaCardItem[]>([]);
+  const [query, setQuery] = useState(initialQuery ?? '');
+  const [results, setResults] = useState<DonghuaCardItem[]>(initialData?.results ?? []);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Query whose results came from the server (may legitimately be empty);
+  // its first debounced fetch is skipped so the server-rendered list stands.
+  const seededQuery = useRef<string | null>(
+    initialData ? (initialQuery ?? '').trim().toLowerCase() : null
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -76,6 +85,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     setLoading(true);
     const timer = setTimeout(() => {
       if (!isOpen) return;
+      if (seededQuery.current === query.trim().toLowerCase()) {
+        // Server already rendered the results for this exact query (empty is
+        // a valid result too); fetch once more only on a later keystroke.
+        seededQuery.current = null;
+        setLoading(false);
+        return;
+      }
       // Keep the URL in sync with the query via replaceState (never
       // pushState): typing must not add history entries, or one back
       // tap would only undo one keystroke instead of closing search.

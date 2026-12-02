@@ -206,12 +206,14 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                           <p className="text-[11px] text-accent-soft font-semibold">
                             {item.episodeNumber ? `Ep ${item.episodeNumber}` : item.title}
                           </p>
-                          <div className="w-24 h-1 bg-line rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-accent rounded-full"
-                              style={{ width: `${item.progressPercent || 50}%` }}
-                            />
-                          </div>
+                          {item.progressPercent > 0 && (
+                            <div className="w-24 h-1 bg-line rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-accent rounded-full"
+                                style={{ width: `${Math.min(item.progressPercent, 100)}%` }}
+                              />
+                            </div>
+                          )}
                         </div>
                       </div>
 

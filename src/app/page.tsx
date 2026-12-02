@@ -21,7 +21,11 @@ export async function generateMetadata({
   return metadataForSearch(q);
 }
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<{ s?: string | string[] }>;
+}) {
   let initialHomeData: DonghuaHomeData | null = null;
   try {
     initialHomeData = await getDonghua('home', {});
@@ -30,5 +34,20 @@ export default async function Page() {
     initialHomeData = null;
   }
 
-  return <App initialHomeData={initialHomeData} />;
+  // Render the search results server-side too, so a shared /?s= link (or a
+  // reload after searching) shows the same results instead of an empty modal.
+  const sp = searchParams ? await searchParams : undefined;
+  const query = (Array.isArray(sp?.s) ? sp.s[0] : sp?.s)?.trim();
+  let initialView: { kind: 'search'; query: string; data: any } | null = null;
+  if (query) {
+    let data: any = null;
+    try {
+      data = await getDonghua('search', { query });
+    } catch (err) {
+      console.error(`Failed to load search results for "${query}":`, err);
+    }
+    initialView = { kind: 'search', query, data };
+  }
+
+  return <App initialHomeData={initialHomeData} initialView={initialView} />;
 }

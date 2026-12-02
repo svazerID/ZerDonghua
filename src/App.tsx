@@ -9,10 +9,13 @@ import { ContinueWatchingSection } from './components/ContinueWatchingSection';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Reveal } from './components/Reveal';
 const WeeklySchedule = lazy(() => import('./components/WeeklySchedule').then(m => ({ default: m.WeeklySchedule })));
-const SearchModal = lazy(() => import('./components/SearchModal').then(m => ({ default: m.SearchModal })));
-const DetailsModal = lazy(() => import('./components/DetailsModal').then(m => ({ default: m.DetailsModal })));
-const WatchModal = lazy(() => import('./components/WatchModal').then(m => ({ default: m.WatchModal })));
 const WatchlistDrawer = lazy(() => import('./components/WatchlistDrawer').then(m => ({ default: m.WatchlistDrawer })));
+// Detail / watch / search are imported eagerly: React.lazy does not render on
+// the server, so a lazily-loaded view would come back as an empty fallback in
+// the deep-link HTML — the exact problem this route exists to fix.
+import { DetailsModal } from './components/DetailsModal';
+import { WatchModal } from './components/WatchModal';
+import { SearchModal } from './components/SearchModal';
 // Below-the-fold sections are code-split so the initial bundle stays light.
 const HomeScheduleSection = lazy(() => import('./components/HomeScheduleSection').then(m => ({ default: m.HomeScheduleSection })));
 const HomeGenreShowcase = lazy(() => import('./components/HomeGenreShowcase').then(m => ({ default: m.HomeGenreShowcase })));
@@ -23,6 +26,7 @@ const LatestUpdatedSection = lazy(() => import('./components/LatestUpdatedSectio
 const PortalStatsBanner = lazy(() => import('./components/PortalStatsBanner').then(m => ({ default: m.PortalStatsBanner })));
 const Footer = lazy(() => import('./components/Footer').then(m => ({ default: m.Footer })));
 import { donghuaApi } from './services/donghuaApi';
+import { viewKindForSlug } from './lib/routing';
 import {
   DonghuaHomeData,
   DonghuaCardItem,
@@ -32,7 +36,21 @@ import {
 import { Sparkles, Film, Flame, AlertCircle, RefreshCw } from 'lucide-react';
 import { MotionConfig, AnimatePresence } from 'motion/react';
 
-export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | null }) {
+// View rendered by the server for a deep link (/<slug>/ and /?s=), so the
+// page shows content before JS runs. The same component is used by the
+// client modal when the user navigates in-app.
+export type InitialView =
+  | { kind: 'detail'; slug: string; data: any }
+  | { kind: 'watch'; slug: string; data: any }
+  | { kind: 'search'; query: string; data: any };
+
+export function App({
+  initialHomeData,
+  initialView
+}: {
+  initialHomeData?: DonghuaHomeData | null;
+  initialView?: InitialView | null;
+}) {
   // Home Data State
   const [homeData, setHomeData] = useState<DonghuaHomeData | null>(initialHomeData ?? null);
   const [loading, setLoading] = useState<boolean>(!initialHomeData);
@@ -45,14 +63,22 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
   const [genreLoading, setGenreLoading] = useState<boolean>(false);
 
   // Modals & Navigation State
-  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(
+    initialView?.kind === 'search'
+  );
   const [watchlistOpen, setWatchlistOpen] = useState<boolean>(false);
   const [scheduleOpen, setScheduleOpen] = useState<boolean>(false);
 
-  const [detailSlug, setDetailSlug] = useState<string | null>(null);
-  const [watchSlug, setWatchSlug] = useState<string | null>(null);
+  const [detailSlug, setDetailSlug] = useState<string | null>(
+    initialView?.kind === 'detail' ? initialView.slug : null
+  );
+  const [watchSlug, setWatchSlug] = useState<string | null>(
+    initialView?.kind === 'watch' ? initialView.slug : null
+  );
   const [watchTitle, setWatchTitle] = useState<string | undefined>(undefined);
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(
+    initialView?.kind === 'search' ? initialView.query : ''
+  );
 
   const [activeSection, setActiveSection] = useState<string>('spotlight');
 
@@ -175,7 +201,8 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
     return bookmarks.some((b) => b.slug === slug);
   };
 
-  // Watch History Record
+  // Watch History Record. Called by WatchModal only after the user presses
+  // play, so merely opening an episode never fills the history.
   const handleSaveHistory = (entry: {
     slug: string;
     seriesSlug?: string;
@@ -184,13 +211,22 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
     cover: string;
     episodeNumber: string;
   }) => {
+    const seriesSlug = entry.seriesSlug || entry.slug.replace(/-episode-\d+.*$/i, '');
     setWatchHistory((prev) => {
-      const filtered = prev.filter((h) => h.slug !== entry.slug);
+      // Same episode reached via a different slug is still one entry.
+      const filtered = prev.filter(
+        (h) =>
+          !(
+            (h.seriesSlug || h.slug.replace(/-episode-\d+.*$/i, '')) === seriesSlug &&
+            h.episodeNumber === entry.episodeNumber
+          )
+      );
       return [
         {
           ...entry,
+          seriesSlug,
           watchedAt: Date.now(),
-          progressPercent: 40
+          progressPercent: 0
         },
         ...filtered
       ].slice(0, 20); // Keep max 20 history items
@@ -375,8 +411,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-canvas text-ink flex flex-col selection:bg-accent selection:text-white relative">
       {/* Main Header */}
-      <Header
-        onOpenSearch={handleOpenSearch}
+      <Header        onOpenSearch={handleOpenSearch}
         onOpenWatchlist={() => setWatchlistOpen(true)}
         onOpenSchedule={() => setScheduleOpen(true)}
         onSelectGenre={handleSelectGenre}
@@ -569,6 +604,12 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
         <SearchModal
           isOpen={searchOpen}
           initialQuery={searchQuery}
+          initialData={
+            initialView?.kind === 'search' &&
+            initialView.query.trim().toLowerCase() === searchQuery.trim().toLowerCase()
+              ? initialView.data
+              : undefined
+          }
           onClose={handleCloseSearch}
           onSelectDetail={handleOpenDetail}
           onWatch={handleWatch}
@@ -598,6 +639,11 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
             <DetailsModal
               key="details"
               slug={detailSlug}
+              initialData={
+                initialView?.kind === 'detail' && initialView.slug === detailSlug
+                  ? initialView.data
+                  : undefined
+              }
               onClose={handleCloseDetail}
               onWatchEpisode={(epSlug, title) => handleWatch(epSlug, title)}
               onToggleBookmark={handleToggleBookmark}
@@ -611,6 +657,11 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
             <WatchModal
               key="watch"
               slug={watchSlug}
+              initialData={
+                initialView?.kind === 'watch' && initialView.slug === watchSlug
+                  ? initialView.data
+                  : undefined
+              }
               initialTitle={watchTitle}
               onClose={handleCloseWatch}
               onOpenDetail={handleOpenDetail}
