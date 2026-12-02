@@ -1,3 +1,75 @@
+# FIX_LOG — Rombak frontend editorial (anti AI-slop)
+
+**Tanggal:** 2026-12-02
+**Komponen:** `src/app/globals.css`, `src/components/SectionHeading.tsx` (baru),
+`src/App.tsx`, 20 komponen UI lain
+**Severity:** Medium (visual, bukan fungsional)
+
+---
+
+## Symptom
+Bahasa visual beranda terasa generik: setiap elemen punya radius besar,
+shadow, dan border sekaligus, sehingga poster tidak jadi fokus. Section
+dibuka label kapital kecil di atas judul (pola khas template AI), kartu
+membawa badge status `Ongoing` + chip genre yang menduplikasi info, hero
+punya blob/gradient dekoratif di kanan, dan semua hover memakai scale kasar.
+Tidak ada hierarki: kartu, panel, modal, dan tombol terlihat setara.
+
+## Root Cause
+Tidak ada skala radius/elevasi yang disepakati, jadi tiap komponen memilih
+`rounded-2xl`/`rounded-xl`/`rounded-lg` sendiri dan menumpuk border + shadow.
+Section heading ditulis ulang di 8 tempat dengan variasi yang berbeda-beda,
+sehingga eyebrow dan ukuran judul ikut menyimpang. Animasi masuk juga
+seragam tanpa jeda, membuat satu layar terasa "melompat" sekaligus.
+
+## Fix
+- **Token** (`globals.css`): `--r-card: 12px` dan `--r-btn: 8px` lewat
+  `@theme inline` → `rounded-card`/`rounded-btn`. `rounded-full` hanya untuk
+  indikator/pil. Tambah `focus-visible` ring dan warna selection/caret.
+- **Heading**: `SectionHeading` baru `{ title, description?, actions?, className? }`
+  dengan garis aksen `scaleX` 0→1. Dipakai 8 section bertitel; eyebrow dihapus.
+- **Kartu** (`DonghuaCard`, `DonghuaCardSmall`): satu badge, caption polos,
+  chip genre & status palsu dihapus, hover `scale-[1.02]`.
+- **Hero** (`SpotlightHero`): blob & gradient kanan dihapus, backdrop
+  scale 1→1.04 selama 7s, dimatikan lewat `useReducedMotion`.
+- **Navigasi** (`Header`, `MobileBottomNav`): indikator pakai `layoutId`,
+  radius mengikuti token.
+- **Overlay** (`DetailsModal`, `SearchModal`, `WatchlistDrawer`,
+  `WeeklySchedule`, `WatchModal`): radius/border/tombol disamakan; iframe
+  player tidak disentuh.
+- **Ritme** (`App.tsx`): stagger `Reveal` 0/0.04/0.08/0.12/0.16, spacing
+  section `space-y-8 sm:space-y-12`.
+- Easing tunggal `[0.22, 1, 0.36, 1]`, durasi 0.3–0.6s, tanpa bounce/parallax.
+
+## Verification
+- `npm run build` → sukses, 6 route terbentuk (`/`, `/[...slug]`,
+  `/api/donghua`, `/api/img`, `/manifest.webmanifest`, `/_not-found`).
+- `node --test src/lib/mirrors.test.ts` → 8/8 lulus (urutan mirror tidak berubah).
+- `npm run dev` + `curl /` → 200, ±852 KB; judul "Rekomendasi Pilihan Editor",
+  "Episode Terbaru", "Jadwal Rilis Mingguan", "Sedang Tayang", "Semua Genre"
+  masing-masing muncul sekali di HTML.
+- Grep kelas radius lama (`rounded-3xl/2xl/xl/lg/md`) di HTML SSR → 0 hasil.
+- `npm run lint` **tidak** dipakai sebagai gate: `next lint` membuka prompt
+  setup ESLint karena repo belum punya konfigurasi.
+- Pemeriksaan visual 360/1440px, light/dark, dan reduced motion **belum**
+  dilakukan di browser (Chromium sandbox gagal di host ini); yang terverifikasi
+  baru HTML SSR + build.
+
+## Skipped (YAGNI)
+- Opsi desain B (kartu poster penuh warna) dan C (galeri grid rapat) — user
+  memilih A, editorial persis-platform.
+- Blur dekoratif / glassmorphism: dihapus total, bukan disisakan sebagai opsi.
+- Migrasi ke design system baru atau library UI/ikon/font: tidak ada dependency
+  baru, token yang sudah ada dipakai ulang.
+
+## Known Ceiling
+Kualitas visual masih dibatasi kualitas poster dari sumber scrape; tidak ada
+filter/overlay yang menutupinya. Karena verifikasi browser tidak jalan di host
+ini, regresi layout sempit/lebar baru akan terlihat saat dicek manual di
+perangkat nyata.
+
+---
+
 # FIX_LOG — Poster / Cover Tidak Muncul di ZerDonghua
 
 **Tanggal:** 2026-09-07
