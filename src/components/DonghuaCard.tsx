@@ -13,6 +13,8 @@ interface DonghuaCardProps {
   rank?: number;
 }
 
+// One badge, one caption: the poster does the work. The card itself never
+// moves on hover; the image scales and the title grows an accent rule.
 export const DonghuaCard: React.FC<DonghuaCardProps> = ({
   item,
   onSelect,
@@ -21,16 +23,18 @@ export const DonghuaCard: React.FC<DonghuaCardProps> = ({
   isBookmarked,
   rank
 }) => {
+  const topBadge = rank !== undefined ? `#${rank}` : item.hot ? 'HOT' : null;
+  const caption = item.episode || item.status;
+
   return (
     <motion.div
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className="group relative flex flex-col rounded-xl sm:rounded-2xl bg-elevated hover:bg-elevated active:bg-surface border border-line hover:border-accent-soft/40 p-2 sm:p-2.5 transition-all duration-300 hover:shadow-lg cursor-pointer select-none"
+      whileTap={{ scale: 0.995 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+      className="group relative flex cursor-pointer select-none flex-col rounded-card border border-line bg-surface p-2 transition-colors duration-200 hover:border-line-strong sm:p-2.5"
       onClick={() => onSelect(item)}
     >
-      {/* Poster Media Box */}
-      <div className="relative aspect-[3/4] w-full rounded-lg sm:rounded-xl overflow-hidden bg-canvas border border-line">
+      {/* Poster */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[8px] bg-canvas">
         <Image
           src={item.cover}
           alt={item.title}
@@ -38,113 +42,79 @@ export const DonghuaCard: React.FC<DonghuaCardProps> = ({
           loading="lazy"
           decoding="async"
           sizes="(max-width: 640px) 45vw, 200px"
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
 
-        {/* Gradient Shadow Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
+        {/* Bottom-only scrim so the caption stays legible. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-        {/* Badges Top Left */}
-        <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-col gap-1 items-start z-10 pointer-events-none">
-          {rank !== undefined && (
-            <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-accent font-black text-white text-[10px] sm:text-xs flex items-center justify-center shadow-md">
-              #{rank}
-            </span>
-          )}
-          {item.hot && (
-            <span className="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold bg-warn text-white flex items-center gap-0.5">
-              <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white" /> HOT
-            </span>
-          )}
-          {item.type && (
-            <span className="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-semibold bg-black/80 text-white border border-white/20 hidden xs:inline-block">
-              {item.type}
-            </span>
-          )}
-        </div>
+        {topBadge && (
+          <span
+            className={`absolute left-2 top-2 z-10 flex items-center gap-0.5 rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white ${
+              rank !== undefined ? 'bg-accent' : 'bg-warn'
+            }`}
+          >
+            {rank === undefined && <Flame className="h-2.5 w-2.5 fill-white" />}
+            {topBadge}
+          </span>
+        )}
 
-        {/* Top Right: Bookmark Button (Optimized Touch Target) */}
+        {/* Visual stays small; ::before extends the tap target to 44px. */}
         <button
           onClick={(e) => {
             e.stopPropagation();
             onToggleBookmark(item);
           }}
-          className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 p-2 rounded-xl transition-all z-20 cursor-pointer active:scale-90 ${
+          aria-pressed={isBookmarked}
+          className={`absolute right-1.5 top-1.5 z-20 flex h-8 w-8 items-center justify-center rounded-btn before:absolute before:-inset-1.5 before:content-[''] ${
             isBookmarked
-              ? 'bg-accent text-white shadow-md'
-              : 'bg-black/75 hover:bg-accent text-white hover:text-white border border-white/20'
+              ? 'bg-accent text-white'
+              : 'border border-white/20 bg-black/60 text-white hover:bg-black/80'
           }`}
           title={isBookmarked ? 'Hapus dari bookmark' : 'Simpan ke bookmark'}
         >
-          {isBookmarked ? <Check className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
+          {isBookmarked ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
         </button>
 
-        {/* Bottom Badges on Image */}
-        <div className="absolute bottom-1.5 left-1.5 right-1.5 sm:bottom-2 sm:left-2 sm:right-2 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold z-10 pointer-events-none">
-          {item.episode ? (
-            <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-accent text-white shadow-sm truncate max-w-[60%]">
-              {item.episode}
-            </span>
-          ) : (
-            <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-black/80 text-white border border-white/20 truncate">
-              {item.status || 'Ongoing'}
-            </span>
-          )}
+        {/* Plain caption, no pill: episode when known, status otherwise. */}
+        {caption && (
+          <span className="pointer-events-none absolute inset-x-2 bottom-2 z-10 truncate text-[11px] font-semibold text-white/90">
+            {caption}
+          </span>
+        )}
 
-          {item.subStatus ? (
-            <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-ok/20 text-ok border border-ok/30 shrink-0">
-              {item.subStatus}
-            </span>
-          ) : item.rating ? (
-            <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-warn/20 text-warn border border-warn/30 shrink-0">
-              ★ {item.rating}
-            </span>
-          ) : null}
-        </div>
-
-        {/* Center Hover Play Icon */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-15">
+        <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
           <button
             onClick={(e) => {
               e.stopPropagation();
               onWatch(item);
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-accent hover:scale-105 active:scale-95 text-white flex items-center justify-center shadow-sm transition-transform cursor-pointer border border-line-strong"
+            className="flex h-11 w-11 items-center justify-center rounded-btn bg-accent text-white transition-transform hover:scale-[1.02] active:scale-95"
             title="Nonton Sekarang"
           >
-            <Play className="w-4 h-4 fill-white ml-0.5" />
+            <Play className="h-4 w-4 fill-white" />
           </button>
         </div>
       </div>
 
-      {/* Info Section */}
-      <div className="mt-1.5 sm:mt-2 space-y-0.5 sm:space-y-1 flex-1 flex flex-col justify-between">
-        <div>
-          <h3 className="text-xs sm:text-sm font-semibold text-ink group-hover:text-accent-soft line-clamp-2 transition-colors leading-tight">
-            {item.title}
-          </h3>
-          {item.seriesTitle && item.seriesTitle !== item.title && (
-            <p className="text-[10px] sm:text-[11px] text-mute line-clamp-1 mt-0.5">
-              {item.seriesTitle}
-            </p>
-          )}
-        </div>
-
-        {/* Genre Tags if any */}
-        {item.genres && item.genres.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1">
-            {item.genres.slice(0, 2).map((g) => (
-              <span
-                key={g.slug || g.name}
-                className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-line text-mute border border-line"
-              >
-                {g.name}
-              </span>
-            ))}
-          </div>
+      {/* Title + factual metadata only, no chips. */}
+      <div className="mt-2 flex flex-1 flex-col">
+        <h3 className="text-xs font-semibold leading-tight text-ink transition-colors group-hover:text-accent-soft sm:text-sm">
+          <span className="line-clamp-2">{item.title}</span>
+          <span
+            aria-hidden="true"
+            className="mt-1 block h-0.5 w-full origin-left scale-x-0 rounded-full bg-accent-soft transition-transform duration-300 group-hover:scale-x-100"
+          />
+        </h3>
+        {item.seriesTitle && item.seriesTitle !== item.title && (
+          <p className="mt-1 line-clamp-1 text-[11px] text-mute">{item.seriesTitle}</p>
+        )}
+        {item.type && (
+          <p className="mt-auto pt-1.5 text-[10px] uppercase tracking-[0.12em] text-faint">
+            {item.type}
+          </p>
         )}
       </div>
     </motion.div>
   );
 };
-
