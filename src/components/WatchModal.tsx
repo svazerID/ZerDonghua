@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   X,
   Play,
-  SkipForward,
-  SkipBack,
   Server,
   Layers,
   Sparkles,
@@ -134,7 +132,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
         {/* Top Header Bar */}
         <div className="p-3 sm:p-4 border-b border-line bg-surface flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
+            <div className="w-8 h-8 rounded-btn bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
               <Play className="w-4 h-4 fill-accent-soft" />
             </div>
             <div className="min-w-0">
@@ -162,14 +160,14 @@ export const WatchModal: React.FC<WatchModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setTheaterMode(!theaterMode)}
-              className="p-2 rounded-xl bg-line hover:bg-line-strong text-mute hover:text-ink border border-line transition-colors hidden sm:flex cursor-pointer"
+              className="p-2 rounded-btn text-mute hover:text-ink border border-line hover:border-line-strong transition-colors hidden sm:flex cursor-pointer"
               title={theaterMode ? 'Mode Standar' : 'Mode Bioskop (Lebar)'}
             >
               <Maximize2 className="w-4 h-4" />
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-line hover:bg-line-strong text-mute hover:text-ink border border-line transition-colors cursor-pointer"
+              className="p-2 rounded-btn text-mute hover:text-ink border border-line hover:border-line-strong transition-colors cursor-pointer"
               title="Tutup Player"
             >
               <X className="w-5 h-5" />
@@ -199,7 +197,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
                     })
                     .finally(() => setLoading(false));
                 }}
-                className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold shadow-sm"
+                className="px-4 py-2 rounded-btn bg-accent text-white text-xs font-semibold cursor-pointer"
               >
                 Coba Lagi
               </button>
@@ -230,7 +228,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
                       const next = playableMirrors[(cur + 1) % playableMirrors.length];
                       setSelectedMirrorIndex(allMirrors.indexOf(next));
                     }}
-                    className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-btn bg-accent text-white text-xs font-semibold cursor-pointer"
                   >
                     Ganti ke Server Berikutnya
                   </button>
@@ -240,7 +238,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
                     onClick={() => {
                       onOpenDetail(streamData.series.slug);
                     }}
-                    className="px-4 py-2 rounded-xl bg-line hover:bg-line-strong text-ink text-xs font-semibold"
+                    className="px-4 py-2 rounded-btn border border-line text-ink text-xs font-semibold cursor-pointer"
                   >
                     Lihat Halaman Series
                   </button>
@@ -280,10 +278,10 @@ export const WatchModal: React.FC<WatchModalProps> = ({
                     <button
                       key={mirror.name || idx}
                       onClick={() => setSelectedMirrorIndex(idx)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                         selectedMirrorIndex === idx
-                          ? 'bg-accent text-white shadow-sm border border-line-strong'
-                          : 'bg-line hover:bg-line-strong text-sub hover:text-ink border border-line'
+                          ? 'bg-ink text-canvas border border-ink'
+                          : 'border border-line text-mute hover:text-ink hover:border-line-strong'
                       }`}
                     >
                       <Play className="w-3 h-3" />
@@ -324,7 +322,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
             {streamData?.prev ? (
               <button
                 onClick={() => onPlayEpisode(streamData.prev!)}
-                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-line hover:bg-line-strong active:scale-95 text-sub hover:text-ink text-[11px] sm:text-xs font-semibold border border-line transition-all cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-btn border border-line text-sub hover:text-ink hover:border-line-strong text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
                 <span>Prev Ep</span>
@@ -338,7 +336,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
                 onClick={() => {
                   onOpenDetail(streamData.series.slug);
                 }}
-                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-accent/20 hover:bg-accent/30 active:scale-95 text-accent-soft text-[11px] sm:text-xs font-semibold border border-accent-soft/40 transition-all cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-btn bg-accent/20 hover:bg-accent/30 text-accent-soft text-[11px] sm:text-xs font-semibold border border-accent-soft/40 transition-colors cursor-pointer"
               >
                 <Info className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
                 <span>Semua Episode</span>
@@ -348,7 +346,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
             {streamData?.next ? (
               <button
                 onClick={() => onPlayEpisode(streamData.next!)}
-                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-accent hover:scale-[1.02] active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-btn bg-accent text-white text-[11px] sm:text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
               >
                 <span>Next Ep</span>
                 <ChevronRight className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
@@ -370,9 +368,9 @@ export const WatchModal: React.FC<WatchModalProps> = ({
         <button
           key={ep.slug}
           onClick={() => onPlayEpisode(ep.slug, ep.title)}
-          className="relative flex items-center gap-2 rounded-xl bg-elevated hover:bg-line border border-line hover:border-accent-soft/40 transition-all cursor-pointer active:scale-95 p-2 text-left w-full"
+          className="relative flex items-center gap-2 rounded-btn bg-elevated hover:bg-line border border-line hover:border-line-strong transition-colors cursor-pointer p-2 text-left w-full"
         >
-          <div className="relative aspect-[3/4] w-14 h-20 sm:w-16 sm:h-22 shrink-0 rounded-lg overflow-hidden bg-canvas border-r border-line">
+          <div className="relative aspect-[3/4] w-14 h-20 sm:w-16 sm:h-22 shrink-0 rounded-btn overflow-hidden bg-canvas border-r border-line">
             <Image src={ep.cover} alt={ep.title} fill loading="lazy" decoding="async" sizes="64px" className="object-cover" />
           </div>
           <div className="flex-1 min-w-0">
@@ -406,9 +404,9 @@ export const WatchModal: React.FC<WatchModalProps> = ({
         <div key={r.slug} className="min-w-[100px] sm:min-w-[110px] w-[100px] sm:w-[110px] shrink-0">
           <button
             onClick={() => onOpenDetail(r.slug)}
-            className="w-full text-left rounded-xl overflow-hidden bg-elevated border border-line hover:border-accent-soft/40 transition-all cursor-pointer active:scale-95"
+            className="w-full text-left rounded-card overflow-hidden bg-elevated border border-line hover:border-line-strong transition-colors cursor-pointer"
           >
-            <div className="relative aspect-[3/4] w-full rounded-lg overflow-hidden bg-canvas">
+            <div className="relative aspect-[3/4] w-full rounded-btn overflow-hidden bg-canvas">
               <Image src={r.cover} alt={r.title} fill loading="lazy" decoding="async" sizes="110px" className="object-cover" />
             </div>
             <div className="p-1.5">
@@ -433,9 +431,9 @@ export const WatchModal: React.FC<WatchModalProps> = ({
         <button
           key={it.slug}
           onClick={() => onPlayEpisode(it.slug, it.title)}
-          className="flex items-center gap-2 rounded-lg sm:rounded-xl bg-elevated hover:bg-line border border-line hover:border-accent-soft/30 px-2.5 py-2 text-left transition-all cursor-pointer active:scale-95"
+          className="flex items-center gap-2 rounded-btn bg-elevated hover:bg-line border border-line hover:border-line-strong px-2.5 py-2 text-left transition-colors cursor-pointer"
         >
-          <div className="relative aspect-[3/4] w-9 h-12 sm:w-10 sm:h-14 rounded-md overflow-hidden bg-canvas border border-line shrink-0">
+          <div className="relative aspect-[3/4] w-9 h-12 sm:w-10 sm:h-14 rounded-btn overflow-hidden bg-canvas border border-line shrink-0">
             <Image src={it.cover} alt={it.title} fill sizes="40px" className="object-cover" />
           </div>
           <span className="text-[10px] sm:text-xs font-semibold text-accent-soft shrink-0">EP</span>
@@ -456,15 +454,15 @@ export const WatchModal: React.FC<WatchModalProps> = ({
     </span>
     
     {/* Tabs Selector */}
-    <div className="flex p-1 bg-line rounded-xl w-fit mb-3">
+    <div className="flex p-1 border border-line rounded-btn w-fit mb-3">
       {(['weekly', 'monthly', 'allTime'] as const).map((tab) => (
         <button
           key={tab}
           onClick={() => setPopularTab(tab)}
-          className={`px-4 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all ${
-            popularTab === tab 
-              ? 'bg-elevated text-ink shadow-sm' 
-              : 'text-mute hover:text-sub'
+          className={`px-4 py-1.5 rounded-[6px] text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer ${
+            popularTab === tab
+              ? 'bg-ink text-canvas'
+              : 'text-mute hover:text-ink'
           }`}
         >
           {tab === 'weekly' ? 'Weekly' : tab === 'monthly' ? 'Monthly' : 'All'}
@@ -502,7 +500,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
       {homeData.genres.map((g) => (
         <span
           key={g.slug}
-          className="px-2.5 py-1 rounded-lg bg-line text-[9px] sm:text-[10px] font-semibold text-mute border border-line"
+          className="px-2.5 py-1 rounded-full bg-line text-[9px] sm:text-[10px] font-semibold text-mute border border-line"
         >
           {g.name}
         </span>
@@ -517,7 +515,7 @@ export const WatchModal: React.FC<WatchModalProps> = ({
     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
       <div className="md:col-span-2 space-y-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft">
+          <div className="w-8 h-8 rounded-btn bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft">
             <Play className="w-4 h-4" />
           </div>
           <span className="text-sm font-bold text-ink">ZerDonghua</span>

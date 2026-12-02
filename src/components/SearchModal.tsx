@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SafeImage as Image } from './SafeImage';
-import { Search, X, Flame, Play, Info } from 'lucide-react';
+import { Search, X, Flame, Play } from 'lucide-react';
 import { DonghuaCardItem } from '../types';
 import { donghuaApi } from '../services/donghuaApi';
 import { AnimatePresence, motion } from 'motion/react';
@@ -112,7 +112,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-surface/95 border border-line shadow-lg overflow-hidden flex flex-col"
+        className="w-full max-w-2xl rounded-card bg-surface border border-line shadow-lg overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
@@ -129,14 +129,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 rounded-md text-faint hover:text-ink"
+              className="p-1 rounded-btn text-faint hover:text-ink cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="px-2.5 py-1 rounded-lg bg-line text-mute hover:text-ink text-xs font-semibold"
+            className="px-2.5 py-1 rounded-btn border border-line text-mute hover:text-ink text-xs font-semibold cursor-pointer"
           >
             ESC
           </button>
@@ -154,7 +154,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <button
                   key={k}
                   onClick={() => setQuery(k)}
-                  className="px-3 py-1.5 rounded-xl bg-line hover:bg-accent/20 text-sub hover:text-accent-soft border border-line hover:border-accent-soft/40 text-xs transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-full border border-line text-mute hover:text-ink hover:border-line-strong text-xs transition-colors cursor-pointer"
                 >
                   {k}
                 </button>
@@ -180,11 +180,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   // to this search instead of skipping it.
                   onSelectDetail(item.slug);
                 }}
-                className="group p-2.5 rounded-2xl hover:bg-elevated flex items-center justify-between gap-3 cursor-pointer transition-all border border-transparent hover:border-accent-soft/40"
+                className="group p-2.5 rounded-btn hover:bg-elevated flex items-center justify-between gap-3 cursor-pointer transition-colors border border-transparent hover:border-line"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {item.cover && (
-                    <div className="relative w-12 h-16 rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                    <div className="relative w-12 h-16 rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                       <Image
                         src={item.cover}
                         alt={item.title}
@@ -223,7 +223,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       e.stopPropagation();
                       onWatch(item.slug, item.title);
                     }}
-                    className="p-2 rounded-xl bg-accent text-white transition-colors shadow-sm"
+                    className="p-2 rounded-btn bg-accent text-white transition-opacity hover:opacity-90 cursor-pointer"
                     title="Nonton Sekarang"
                   >
                     <Play className="w-4 h-4 fill-white text-white ml-0.5" />

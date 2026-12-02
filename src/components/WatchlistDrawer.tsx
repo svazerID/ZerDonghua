@@ -52,7 +52,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
         {/* Drawer Header */}
         <div className="p-4 sm:p-5 border-b border-line flex items-center justify-between bg-surface">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft">
+            <div className="w-8 h-8 rounded-btn bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft">
               <Bookmark className="w-4 h-4" />
             </div>
             <div>
@@ -65,7 +65,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-line hover:bg-line-strong text-mute hover:text-ink transition-colors cursor-pointer border border-line"
+            className="p-2 rounded-btn border border-line text-mute hover:text-ink transition-colors cursor-pointer border border-line"
           >
             <X className="w-5 h-5" />
           </button>
@@ -75,10 +75,10 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
         <div className="flex p-2 bg-canvas border-b border-line gap-2">
           <button
             onClick={() => setActiveTab('bookmarks')}
-            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex-1 py-2 rounded-btn text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'bookmarks'
-                ? 'bg-accent text-white shadow-sm border border-line-strong'
-                : 'text-mute hover:text-ink bg-line border border-line'
+                ? 'bg-ink text-canvas border border-ink'
+                : 'border border-line text-mute hover:text-ink hover:border-line-strong'
             }`}
           >
             Bookmark ({bookmarks.length})
@@ -86,10 +86,10 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
 
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex-1 py-2 rounded-btn text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-accent text-white shadow-sm border border-line-strong'
-                : 'text-mute hover:text-ink bg-line border border-line'
+                ? 'bg-ink text-canvas border border-ink'
+                : 'border border-line text-mute hover:text-ink hover:border-line-strong'
             }`}
           >
             Riwayat Nonton ({history.length})
@@ -104,7 +104,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                 {bookmarks.map((item) => (
                   <div
                     key={item.slug}
-                    className="group p-3 rounded-2xl bg-elevated border border-line hover:border-accent-soft/40 flex items-center justify-between gap-3 transition-all"
+                    className="group p-3 rounded-card bg-elevated border border-line hover:border-line-strong flex items-center justify-between gap-3 transition-colors"
                   >
                     <div
                       className="flex items-center gap-3 min-w-0 cursor-pointer"
@@ -114,7 +114,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                       }}
                     >
                       {item.cover && (
-                        <div className="relative w-12 h-16 rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                        <div className="relative w-12 h-16 rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                           <Image
                             src={item.cover}
                             alt={item.title}
@@ -131,9 +131,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                           {item.title}
                         </h4>
                         {item.type && (
-                          <p className="text-[10px] text-mute mt-0.5">
-                            {item.type} • {item.status || 'Ongoing'}
-                          </p>
+                          <p className="text-[10px] text-mute mt-0.5">{item.type}</p>
                         )}
                         <span className="text-[10px] font-semibold text-ok">
                           Tersimpan
@@ -147,14 +145,14 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                           onClose();
                           onWatch(item.slug, item.title);
                         }}
-                        className="p-2 rounded-xl bg-accent text-white shadow-sm transition-colors cursor-pointer"
+                        className="p-2 rounded-btn bg-accent text-white transition-opacity hover:opacity-90 cursor-pointer"
                         title="Nonton Sekarang"
                       >
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                       </button>
                       <button
                         onClick={() => onRemoveBookmark(item.slug)}
-                        className="p-2 rounded-xl bg-line hover:bg-bad/15 text-mute hover:text-bad border border-line transition-colors cursor-pointer"
+                        className="p-2 rounded-btn hover:bg-bad/15 text-mute hover:text-bad border border-line transition-colors cursor-pointer"
                         title="Hapus Bookmark"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -185,11 +183,11 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                   {history.map((item) => (
                     <div
                       key={item.slug}
-                      className="group p-3 rounded-2xl bg-elevated border border-line hover:border-accent-soft/40 flex items-center justify-between gap-3 transition-all"
+                      className="group p-3 rounded-card bg-elevated border border-line hover:border-line-strong flex items-center justify-between gap-3 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {item.cover && (
-                          <div className="relative w-12 h-16 rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                          <div className="relative w-12 h-16 rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                             <Image
                               src={item.cover}
                               alt={item.title}
@@ -223,14 +221,14 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                             onClose();
                             onWatch(item.slug, item.title);
                           }}
-                          className="p-2 rounded-xl bg-accent text-white shadow-sm transition-colors cursor-pointer"
+                          className="p-2 rounded-btn bg-accent text-white transition-opacity hover:opacity-90 cursor-pointer"
                           title="Lanjutkan Nonton"
                         >
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                         </button>
                         <button
                           onClick={() => onRemoveHistory(item.slug)}
-                          className="p-2 rounded-xl bg-line hover:bg-bad/15 text-mute hover:text-bad border border-line transition-colors cursor-pointer"
+                          className="p-2 rounded-btn hover:bg-bad/15 text-mute hover:text-bad border border-line transition-colors cursor-pointer"
                           title="Hapus riwayat"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
