@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Layers, Sparkles, ChevronLeft, ChevronRight, Rows, LayoutGrid, Play, Info, Bookmark, Check, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Rows, LayoutGrid } from 'lucide-react';
 import { donghuaApi } from '../services/donghuaApi';
 import { DonghuaCardItem } from '../types';
 import { DonghuaCard } from './DonghuaCard';
+import { SectionHeading } from './SectionHeading';
 
 interface HomeGenreShowcaseProps {
   selectedGenre: string;
@@ -59,60 +60,17 @@ export const HomeGenreShowcase: React.FC<HomeGenreShowcaseProps> = ({
 
   return (
     <section id="genre-showcase" className="py-6 sm:py-8">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight flex items-center gap-2">
-              Koleksi Genre: {activeGenreObj.name}
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-accent/20 text-accent-soft font-semibold border border-accent-soft/40">
-                {items.length} Judul
-              </span>
-            </h2>
-            <p className="text-xs text-mute">
-              Jelajahi serial donghua terbaik dalam kategori {activeGenreObj.name}
-            </p>
-          </div>
-        </div>
-
-        {/* Quick Genre Switcher & View Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Quick Pill Switcher for popular genres */}
-          <div className="flex items-center gap-1 p-1 bg-surface rounded-2xl border border-line overflow-x-auto no-scrollbar max-w-full">
-            {['action', 'cultivation', 'fantasy', 'isekai', 'sci-fi', 'romance', '2d'].map((gSlug) => {
-              const matched = genres.find((g) => g.slug === gSlug) || { name: gSlug, slug: gSlug };
-              const isActive = selectedGenre === gSlug;
-              return (
-                <button
-                  key={gSlug}
-                  onClick={() => {
-                    setPage(1);
-                    onSelectGenre(gSlug);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap capitalize ${
-                    isActive
-                      ? 'bg-accent text-white shadow-sm border border-line-strong'
-                      : 'text-mute hover:text-ink hover:bg-line'
-                  }`}
-                >
-                  {matched.name}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* View Mode Toggle & Arrows */}
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center p-1 bg-surface rounded-2xl border border-line">
+      <SectionHeading
+        title={`Koleksi Genre: ${activeGenreObj.name}`}
+        description={`Jelajahi serial donghua terbaik dalam kategori ${activeGenreObj.name}`}
+        className="mb-4"
+        actions={
+          <>
+            <div className="flex items-center gap-1 border border-line rounded-btn p-0.5">
               <button
                 onClick={() => setViewMode('slider')}
-                className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'slider'
-                    ? 'bg-accent text-white shadow'
-                    : 'text-mute hover:text-ink'
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'slider' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
                 }`}
                 title="Slide ke samping"
               >
@@ -120,10 +78,8 @@ export const HomeGenreShowcase: React.FC<HomeGenreShowcaseProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-accent text-white shadow'
-                    : 'text-mute hover:text-ink'
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'grid' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
                 }`}
                 title="Tampilan Grid"
               >
@@ -132,35 +88,59 @@ export const HomeGenreShowcase: React.FC<HomeGenreShowcaseProps> = ({
             </div>
 
             {viewMode === 'slider' && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleScroll('left')}
-                  className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
                   title="Geser ke kiri"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleScroll('right')}
-                  className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
                   title="Geser ke kanan"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
+
+      {/* Quick genre switcher: neutral pills until active. */}
+      <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+        {['action', 'cultivation', 'fantasy', 'isekai', 'sci-fi', 'romance', '2d'].map((gSlug) => {
+          const matched = genres.find((g) => g.slug === gSlug) || { name: gSlug, slug: gSlug };
+          const isActive = selectedGenre === gSlug;
+          return (
+            <button
+              key={gSlug}
+              onClick={() => {
+                setPage(1);
+                onSelectGenre(gSlug);
+              }}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap capitalize ${
+                isActive
+                  ? 'bg-ink text-canvas'
+                  : 'border border-line text-mute hover:text-ink hover:border-line-strong'
+              }`}
+            >
+              {matched.name}
+            </button>
+          );
+        })}
       </div>
 
       {/* Content Rendering */}
       {loading ? (
-        <div className="py-16 text-center text-mute rounded-3xl bg-white/[0.02] border border-line space-y-3">
-          <div className="w-8 h-8 rounded-full border-2 border-cyan-500 border-t-transparent animate-spin mx-auto" />
+        <div className="py-16 text-center text-mute rounded-card bg-surface border border-line space-y-3">
+          <div className="w-8 h-8 rounded-full border-2 border-accent-soft border-t-transparent animate-spin mx-auto" />
           <p className="text-xs">Memuat koleksi {activeGenreObj.name}...</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="py-12 text-center text-mute rounded-3xl bg-white/[0.02] border border-line space-y-2">
+        <div className="py-12 text-center text-mute rounded-card bg-surface border border-line space-y-2">
           <p className="text-sm font-semibold">Tidak ada donghua ditemukan untuk genre ini.</p>
         </div>
       ) : viewMode === 'slider' ? (
@@ -204,7 +184,7 @@ export const HomeGenreShowcase: React.FC<HomeGenreShowcaseProps> = ({
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-4 py-2 rounded-xl bg-ink/5 hover:bg-ink/10 disabled:opacity-30 disabled:pointer-events-none text-ink text-xs font-bold border border-line transition-colors"
+              className="px-4 py-2 rounded-btn border border-line text-mute hover:text-ink disabled:opacity-30 disabled:pointer-events-none text-xs font-bold transition-colors cursor-pointer"
             >
               Halaman Sebelumnya
             </button>
@@ -214,7 +194,7 @@ export const HomeGenreShowcase: React.FC<HomeGenreShowcaseProps> = ({
             <button
               disabled={!hasMore}
               onClick={() => setPage((p) => p + 1)}
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-30 disabled:pointer-events-none text-ink text-xs font-bold shadow-lg shadow-cyan-950 transition-all"
+              className="px-4 py-2 rounded-btn bg-accent text-white text-xs font-bold transition-opacity hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none"
             >
               Halaman Selanjutnya
             </button>

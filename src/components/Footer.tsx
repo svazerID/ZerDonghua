@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Heart, Shield, Film, Github } from 'lucide-react';
+import { Heart, Shield } from 'lucide-react';
 import { DonghuaGenre } from '../types';
 import { ZerDonghuaLogo } from './ZerDonghuaLogo';
 
@@ -87,7 +87,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   key={g.slug || g.name}
                   onClick={() => onSelectGenre(g.slug)}
-                  className="text-[11px] px-2 py-1 rounded-lg bg-line hover:bg-accent/20 text-sub hover:text-accent-soft border border-line transition-colors cursor-pointer"
+                  className="text-[11px] px-2 py-1 rounded-btn bg-line hover:bg-accent/20 text-sub hover:text-accent-soft border border-line transition-colors cursor-pointer"
                 >
                   {g.name}
                 </button>

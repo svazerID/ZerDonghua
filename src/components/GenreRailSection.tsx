@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Layers, Rows, LayoutGrid } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Rows, LayoutGrid } from 'lucide-react';
 import { donghuaApi } from '../services/donghuaApi';
 import { DonghuaCardItem } from '../types';
 import { DonghuaCard } from './DonghuaCard';
+import { SectionHeading } from './SectionHeading';
 
 interface GenreRailSectionProps {
   genreSlug: string;
@@ -71,71 +72,51 @@ export const GenreRailSection: React.FC<GenreRailSectionProps> = ({
 
   if (!loading && items.length === 0) return null;
 
+  const arrowClass =
+    'w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer';
+
   return (
     <section id={`genre-${genreSlug}`}>
-      {/* Section Header */}
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-2xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
-            <Layers className="w-5 h-5" />
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight truncate">
-            Genre {genreTitle(genreSlug)}
-          </h2>
-          {!loading && items.length > 0 && (
-            <span className="hidden sm:inline text-xs px-2.5 py-0.5 rounded-full bg-accent/20 text-accent-soft font-semibold border border-accent-soft/40 shrink-0">
-              {items.length} Judul
-            </span>
-          )}
-        </div>
-
-        {/* View Mode Toggle & Prev / Next Arrows */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div className="flex items-center p-1 bg-surface rounded-2xl border border-line">
-            <button
-              onClick={() => setViewMode('slider')}
-              className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                viewMode === 'slider'
-                  ? 'bg-accent text-white shadow'
-                  : 'text-mute hover:text-ink'
-              }`}
-              title="Slide ke samping"
-            >
-              <Rows className="w-3.5 h-3.5 rotate-90" />
-            </button>
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-accent text-white shadow'
-                  : 'text-mute hover:text-ink'
-              }`}
-              title="Tampilan Grid"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {viewMode === 'slider' && (
-            <>
+      <SectionHeading
+        title={`Genre ${genreTitle(genreSlug)}`}
+        description={!loading && items.length > 0 ? `${items.length} judul` : undefined}
+        className="mb-4"
+        actions={
+          <>
+            <div className="flex items-center gap-1 border border-line rounded-btn p-0.5">
               <button
-                onClick={() => handleScroll('left')}
-                className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                title="Geser ke kiri"
+                onClick={() => setViewMode('slider')}
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'slider' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
+                }`}
+                title="Slide ke samping"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <Rows className="w-3.5 h-3.5 rotate-90" />
               </button>
               <button
-                onClick={() => handleScroll('right')}
-                className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                title="Geser ke kanan"
+                onClick={() => setViewMode('grid')}
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'grid' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
+                }`}
+                title="Tampilan Grid"
               >
-                <ChevronRight className="w-4 h-4" />
+                <LayoutGrid className="w-3.5 h-3.5" />
               </button>
-            </>
-          )}
-        </div>
-      </div>
+            </div>
+
+            {viewMode === 'slider' && (
+              <div className="flex items-center gap-1.5">
+                <button onClick={() => handleScroll('left')} className={arrowClass} title="Geser ke kiri">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button onClick={() => handleScroll('right')} className={arrowClass} title="Geser ke kanan">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </>
+        }
+      />
 
       {/* Cards */}
       {loading ? (
@@ -143,7 +124,7 @@ export const GenreRailSection: React.FC<GenreRailSectionProps> = ({
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="w-[160px] sm:w-[185px] shrink-0 aspect-[3/4.4] rounded-2xl bg-white/[0.04] border border-line animate-pulse"
+              className="w-[160px] sm:w-[185px] shrink-0 aspect-[3/4.4] rounded-card bg-white/[0.04] border border-line animate-pulse"
             />
           ))}
         </div>
@@ -188,7 +169,7 @@ export const GenreRailSection: React.FC<GenreRailSectionProps> = ({
               <button
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="px-5 py-2 rounded-xl bg-accent/25 hover:bg-accent/40 active:scale-95 disabled:opacity-50 disabled:pointer-events-none border border-accent-soft/40 text-xs font-bold text-accent-soft transition-all cursor-pointer inline-flex items-center gap-2"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-btn border border-line text-xs font-bold text-sub hover:text-ink hover:border-line-strong disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
               >
                 {loadingMore && (
                   <span className="w-3.5 h-3.5 rounded-full border-2 border-accent-soft border-t-transparent animate-spin" />

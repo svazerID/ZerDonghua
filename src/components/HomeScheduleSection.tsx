@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SafeImage as Image } from './SafeImage';
-import { Calendar, Clock, Play, Info, ChevronLeft, ChevronRight, CheckCircle2, Flame, Rows, LayoutGrid } from 'lucide-react';
+import { Clock, Play, Info, ChevronLeft, ChevronRight, Rows, LayoutGrid } from 'lucide-react';
 import { donghuaApi } from '../services/donghuaApi';
 import { DonghuaScheduleItem, DonghuaCardItem } from '../types';
+import { SectionHeading } from './SectionHeading';
 
 interface HomeScheduleSectionProps {
   onSelect: (slug: string) => void;
@@ -69,69 +70,54 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
 
   return (
     <section id="schedule-section" className="py-6 sm:py-8">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-ok/20 border border-ok/30 flex items-center justify-center text-ok shrink-0">
-            <Calendar className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight flex items-center gap-2">
-              Jadwal Rilis Mingguan
-            </h2>
-            <p className="text-xs text-mute">
-              Waktu tayang dan jadwal siaran donghua terbaru setiap hari
-            </p>
-          </div>
-        </div>
-
-        {/* View Toggle & Slide Navigation */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          <div className="flex items-center p-1 bg-surface rounded-2xl border border-line">
-            <button
-              onClick={() => setViewMode('slider')}
-              className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                viewMode === 'slider'
-                  ? 'bg-accent text-white shadow'
-                  : 'text-mute hover:text-ink'
-              }`}
-              title="Slide ke samping"
-            >
-              <Rows className="w-3.5 h-3.5 rotate-90" />
-            </button>
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-accent text-white shadow'
-                  : 'text-mute hover:text-ink'
-              }`}
-              title="Tampilan Grid"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {viewMode === 'slider' && (
-            <div className="flex items-center gap-1">
+      <SectionHeading
+        title="Jadwal Rilis Mingguan"
+        description="Waktu tayang dan jadwal siaran donghua terbaru setiap hari"
+        className="mb-4"
+        actions={
+          <>
+            <div className="flex items-center gap-1 border border-line rounded-btn p-0.5">
               <button
-                onClick={() => handleScroll('left')}
-                className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                title="Geser ke kiri"
+                onClick={() => setViewMode('slider')}
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'slider' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
+                }`}
+                title="Slide ke samping"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <Rows className="w-3.5 h-3.5 rotate-90" />
               </button>
               <button
-                onClick={() => handleScroll('right')}
-                className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                title="Geser ke kanan"
+                onClick={() => setViewMode('grid')}
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'grid' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
+                }`}
+                title="Tampilan Grid"
               >
-                <ChevronRight className="w-4 h-4" />
+                <LayoutGrid className="w-3.5 h-3.5" />
               </button>
             </div>
-          )}
-        </div>
-      </div>
+
+            {viewMode === 'slider' && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleScroll('left')}
+                  className="w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                  title="Geser ke kiri"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleScroll('right')}
+                  className="w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                  title="Geser ke kanan"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </>
+        }
+      />
 
       {/* Day Selector Pills Bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
@@ -145,10 +131,10 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
             <button
               key={day}
               onClick={() => setSelectedDay(day)}
-              className={`px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-accent text-white shadow-sm border-line-strong scale-105'
-                  : 'bg-surface hover:bg-elevated text-mute hover:text-ink border-line'
+                  ? 'bg-ink text-canvas border border-ink'
+                  : 'border border-line text-mute hover:text-ink hover:border-line-strong'
               }`}
             >
               <span>{indoName}</span>
@@ -165,12 +151,12 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
 
       {/* Schedule Items List */}
       {loading ? (
-        <div className="py-16 text-center text-mute rounded-3xl bg-surface border border-line space-y-3">
+        <div className="py-16 text-center text-mute rounded-card bg-surface border border-line space-y-3">
           <div className="w-8 h-8 rounded-full border-2 border-accent-soft border-t-transparent animate-spin mx-auto" />
           <p className="text-xs">Memuat jadwal siaran donghua...</p>
         </div>
       ) : currentItems.length === 0 ? (
-        <div className="py-12 text-center text-mute rounded-3xl bg-surface border border-line">
+        <div className="py-12 text-center text-mute rounded-card bg-surface border border-line">
           <p className="text-xs font-semibold">Tidak ada jadwal siaran untuk hari ini.</p>
         </div>
       ) : viewMode === 'slider' ? (
@@ -183,11 +169,11 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
             <div
               key={item.slug || idx}
               onClick={() => onSelect(item.slug)}
-              className="w-[240px] sm:w-[270px] shrink-0 snap-start group relative rounded-2xl bg-elevated hover:bg-elevated border border-line hover:border-accent-soft/40 p-3.5 transition-all duration-300 hover:shadow-lg flex flex-col justify-between cursor-pointer"
+              className="w-[240px] sm:w-[270px] shrink-0 snap-start group relative rounded-card bg-elevated border border-line hover:border-line-strong p-3.5 transition-colors duration-300 flex flex-col justify-between cursor-pointer"
             >
               <div className="flex gap-3">
                 {/* Poster image */}
-                <div className="relative w-20 sm:w-22 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                <div className="relative w-20 sm:w-22 aspect-[3/4] rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                   <Image
                     src={item.cover}
                     alt={item.title}
@@ -230,7 +216,7 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
                     e.stopPropagation();
                     onWatch(item.slug, item.title);
                   }}
-                  className="flex-1 py-1.5 px-2.5 rounded-xl bg-accent hover:scale-[1.02] active:scale-95 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  className="flex-1 py-1.5 px-2.5 rounded-btn bg-accent text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
                 >
                   <Play className="w-3 h-3 fill-white" />
                   <span>Tonton</span>
@@ -240,7 +226,7 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
                     e.stopPropagation();
                     onSelect(item.slug);
                   }}
-                  className="p-1.5 rounded-xl bg-line hover:bg-line-strong active:scale-95 text-sub hover:text-ink border border-line transition-colors cursor-pointer"
+                  className="p-1.5 rounded-btn text-sub hover:text-ink border border-line hover:border-line-strong transition-colors cursor-pointer"
                   title="Lihat Detail"
                 >
                   <Info className="w-3.5 h-3.5" />
@@ -255,10 +241,10 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
             <div
               key={item.slug || idx}
               onClick={() => onSelect(item.slug)}
-              className="group relative rounded-2xl bg-elevated hover:bg-elevated border border-line hover:border-accent-soft/40 p-3.5 transition-all duration-300 hover:shadow-lg flex flex-col justify-between cursor-pointer"
+              className="group relative rounded-card bg-elevated border border-line hover:border-line-strong p-3.5 transition-colors duration-300 flex flex-col justify-between cursor-pointer"
             >
               <div className="flex gap-3">
-                <div className="relative w-20 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                <div className="relative w-20 aspect-[3/4] rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                   <Image
                     src={item.cover}
                     alt={item.title}
@@ -298,7 +284,7 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
                     e.stopPropagation();
                     onWatch(item.slug, item.title);
                   }}
-                  className="flex-1 py-1.5 px-2.5 rounded-xl bg-accent hover:scale-[1.02] active:scale-95 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  className="flex-1 py-1.5 px-2.5 rounded-btn bg-accent text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
                 >
                   <Play className="w-3 h-3 fill-white" />
                   <span>Tonton</span>
@@ -308,7 +294,7 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
                     e.stopPropagation();
                     onSelect(item.slug);
                   }}
-                  className="p-1.5 rounded-xl bg-line hover:bg-line-strong active:scale-95 text-sub hover:text-ink border border-line transition-colors cursor-pointer"
+                  className="p-1.5 rounded-btn text-sub hover:text-ink border border-line hover:border-line-strong transition-colors cursor-pointer"
                   title="Lihat Detail"
                 >
                   <Info className="w-3.5 h-3.5" />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Zap, Tv, Calendar, Heart, Award } from 'lucide-react';
+import { Zap, Tv, Calendar, Award } from 'lucide-react';
 
 interface PortalStatsBannerProps {
   onOpenSchedule: () => void;
@@ -12,13 +12,11 @@ export const PortalStatsBanner: React.FC<PortalStatsBannerProps> = ({
 }) => {
   return (
     <section className="py-6">
-      <div className="rounded-3xl bg-elevated border border-line p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 relative z-10">
+      <div className="rounded-card bg-elevated border border-line p-6 sm:p-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           {/* Stat 1 */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
+            <div className="w-10 h-10 rounded-btn bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft shrink-0">
               <Zap className="w-5 h-5" />
             </div>
             <div>
@@ -29,7 +27,7 @@ export const PortalStatsBanner: React.FC<PortalStatsBannerProps> = ({
 
           {/* Stat 2 */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-ok/20 border border-ok/30 flex items-center justify-center text-ok shrink-0">
+            <div className="w-10 h-10 rounded-btn bg-ok/20 border border-ok/30 flex items-center justify-center text-ok shrink-0">
               <Tv className="w-5 h-5" />
             </div>
             <div>
@@ -40,7 +38,7 @@ export const PortalStatsBanner: React.FC<PortalStatsBannerProps> = ({
 
           {/* Stat 3 */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-warn/20 border border-warn/30 flex items-center justify-center text-warn shrink-0">
+            <div className="w-10 h-10 rounded-btn bg-warn/20 border border-warn/30 flex items-center justify-center text-warn shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div>
@@ -54,7 +52,7 @@ export const PortalStatsBanner: React.FC<PortalStatsBannerProps> = ({
             onClick={onOpenSchedule}
             className="flex items-center gap-3 cursor-pointer group hover:opacity-90 transition-opacity"
           >
-            <div className="w-10 h-10 rounded-2xl bg-accent/20 border border-accent-soft/40 group-hover:bg-accent/30 flex items-center justify-center text-accent-soft shrink-0 transition-colors">
+            <div className="w-10 h-10 rounded-btn bg-accent/20 border border-accent-soft/40 group-hover:bg-accent/30 flex items-center justify-center text-accent-soft shrink-0 transition-colors">
               <Calendar className="w-5 h-5" />
             </div>
             <div>

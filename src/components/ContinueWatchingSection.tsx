@@ -1,7 +1,8 @@
 import React from 'react';
 import { SafeImage as Image } from './SafeImage';
-import { History, Play, Trash2, Clock } from 'lucide-react';
+import { Play, Trash2 } from 'lucide-react';
 import { WatchHistoryEntry } from '../types';
+import { SectionHeading } from './SectionHeading';
 
 interface ContinueWatchingSectionProps {
   history: WatchHistoryEntry[];
@@ -20,38 +21,31 @@ export const ContinueWatchingSection: React.FC<ContinueWatchingSectionProps> = (
 
   return (
     <section className="py-4">
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-accent/20 border border-accent-soft/40 flex items-center justify-center text-accent-soft">
-            <History className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-ink tracking-tight flex items-center gap-2">
-              Lanjutkan Menonton
-            </h2>
-            <p className="text-xs text-mute">Tersimpan dari pemutaran terakhir Anda</p>
-          </div>
-        </div>
-
-        <button
-          onClick={onClear}
-          className="text-xs text-mute hover:text-bad flex items-center gap-1 transition-colors cursor-pointer"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>Hapus Semua</span>
-        </button>
-      </div>
+      <SectionHeading
+        title="Lanjutkan Menonton"
+        description="Tersimpan dari pemutaran terakhir Anda"
+        className="mb-4"
+        actions={
+          <button
+            onClick={onClear}
+            className="text-xs text-mute hover:text-bad flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Hapus Semua</span>
+          </button>
+        }
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {history.map((item) => (
           <div
             key={item.slug}
-            className="group relative p-3 rounded-2xl bg-elevated hover:bg-elevated border border-line hover:border-accent-soft/40 flex items-center justify-between gap-3 transition-all hover:shadow-lg cursor-pointer"
+            className="group relative p-3 rounded-card bg-elevated border border-line hover:border-line-strong flex items-center justify-between gap-3 transition-colors cursor-pointer"
             onClick={() => onResume(item)}
           >
             <div className="flex items-center gap-3 min-w-0">
               {item.cover && (
-                <div className="relative w-12 h-16 rounded-xl overflow-hidden shrink-0 bg-canvas border border-line">
+                <div className="relative w-12 h-16 rounded-btn overflow-hidden shrink-0 bg-canvas border border-line">
                   <Image
                     src={item.cover}
                     alt={item.title}
@@ -89,7 +83,7 @@ export const ContinueWatchingSection: React.FC<ContinueWatchingSectionProps> = (
                 e.stopPropagation();
                 onRemove(item.slug);
               }}
-              className="p-1.5 rounded-lg bg-line hover:bg-bad/15 text-mute hover:text-bad transition-colors border border-transparent hover:border-bad/30"
+              className="p-1.5 rounded-btn bg-line hover:bg-bad/15 text-mute hover:text-bad transition-colors border border-transparent hover:border-bad/30"
               title="Hapus"
             >
               <Trash2 className="w-3.5 h-3.5" />
