@@ -396,14 +396,14 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
           </div>
         ) : error && !homeData ? (
           <div className="py-32 max-w-lg mx-auto px-4 text-center space-y-4">
-            <div className="w-16 h-16 rounded-3xl bg-bad/10 border border-bad/20 text-bad flex items-center justify-center mx-auto shadow-md">
+            <div className="w-16 h-16 rounded-card bg-bad/10 border border-bad/20 text-bad flex items-center justify-center mx-auto">
               <AlertCircle className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-ink">Gagal Memuat Data</h3>
             <p className="text-sm text-mute">{error}</p>
             <button
               onClick={() => fetchHomeData(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent hover:bg-accent active:scale-95 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-btn bg-accent hover:bg-accent active:scale-95 text-white font-bold text-sm transition-all cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Coba Muat Ulang
