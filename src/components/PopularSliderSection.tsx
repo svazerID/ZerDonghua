@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { Flame, Trophy, Star, Crown, TrendingUp, ChevronLeft, ChevronRight, LayoutGrid, Rows } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutGrid, Rows } from 'lucide-react';
 import { DonghuaCardItem, MAX_VISIBLE_CARDS } from '../types';
 import { DonghuaCard } from './DonghuaCard';
+import { SectionHeading } from './SectionHeading';
 
 interface PopularSliderSectionProps {
   popularToday: DonghuaCardItem[];
@@ -51,89 +52,29 @@ export const PopularSliderSection: React.FC<PopularSliderSectionProps> = ({
     }
   };
 
+  const tabs = [
+    { id: 'today', label: 'Hari Ini', count: popularToday?.length || 0 },
+    { id: 'weekly', label: 'Mingguan', count: donghuaPopular?.weekly?.length || 0 },
+    { id: 'monthly', label: 'Bulanan', count: donghuaPopular?.monthly?.length || 0 },
+    { id: 'allTime', label: 'All-Time', count: donghuaPopular?.allTime?.length || 0 }
+  ] as const;
+
+  const arrowClass =
+    'w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer';
+
   return (
     <section id="popular" className="py-6 sm:py-8">
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-warn/20 border border-warn/30 flex items-center justify-center text-warn shrink-0">
-            <Flame className="w-5 h-5 fill-warn" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight flex items-center gap-2">
-              Peringkat & Populer
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warn/20 text-warn font-semibold border border-warn/30 flex items-center gap-1">
-                <Crown className="w-3 h-3" /> Top Chart
-              </span>
-            </h2>
-            <p className="text-xs text-mute">{sectionSubtitle}</p>
-          </div>
-        </div>
-
-        {/* Tab Switcher & Display Controls */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          {/* Tabs: horizontal scroll on mobile so 4 badges fit, grid on sm+ */}
-          <div className="flex items-center gap-1 p-1 bg-surface rounded-2xl border border-line overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 mb-4 sm:mb-0">
-            <div className="flex items-center gap-1 whitespace-nowrap">
-              <button
-                onClick={() => setTab('today')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  tab === 'today'
-                    ? 'bg-accent text-white shadow-sm border border-line-strong'
-                    : 'text-mute hover:text-ink hover:bg-line'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5" />
-                <span>Hari Ini ({popularToday?.length || 0})</span>
-              </button>
-
-              <button
-                onClick={() => setTab('weekly')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  tab === 'weekly'
-                    ? 'bg-accent text-white shadow-sm border border-line-strong'
-                    : 'text-mute hover:text-ink hover:bg-line'
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Mingguan ({donghuaPopular?.weekly?.length || 0})</span>
-              </button>
-
-              <button
-                onClick={() => setTab('monthly')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  tab === 'monthly'
-                    ? 'bg-accent text-white shadow-sm border border-line-strong'
-                    : 'text-mute hover:text-ink hover:bg-line'
-                }`}
-              >
-                <Star className="w-3.5 h-3.5" />
-                <span>Bulanan ({donghuaPopular?.monthly?.length || 0})</span>
-              </button>
-
-              <button
-                onClick={() => setTab('allTime')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  tab === 'allTime'
-                    ? 'bg-accent text-white shadow-sm border border-line-strong'
-                    : 'text-mute hover:text-ink hover:bg-line'
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5" />
-                <span>All-Time ({donghuaPopular?.allTime?.length || 0})</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Toggle Slider vs Grid & Navigation Arrows */}
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center p-1 bg-surface rounded-2xl border border-line">
+      <SectionHeading
+        title="Peringkat & Populer"
+        description={sectionSubtitle}
+        className="mb-4"
+        actions={
+          <>
+            <div className="flex items-center gap-1 border border-line rounded-btn p-0.5">
               <button
                 onClick={() => setViewMode('slider')}
-                className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'slider'
-                    ? 'bg-accent text-white shadow'
-                    : 'text-mute hover:text-ink'
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'slider' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
                 }`}
                 title="Slide ke samping (Carousel)"
               >
@@ -141,10 +82,8 @@ export const PopularSliderSection: React.FC<PopularSliderSectionProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-accent text-white shadow'
-                    : 'text-mute hover:text-ink'
+                className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                  viewMode === 'grid' ? 'text-ink bg-elevated' : 'text-mute hover:text-ink'
                 }`}
                 title="Tampilan Grid"
               >
@@ -153,25 +92,33 @@ export const PopularSliderSection: React.FC<PopularSliderSectionProps> = ({
             </div>
 
             {viewMode === 'slider' && (
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => handleScroll('left')}
-                  className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                  title="Geser ke kiri"
-                >
+              <div className="flex items-center gap-1.5">
+                <button onClick={() => handleScroll('left')} className={arrowClass} title="Geser ke kiri">
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <button
-                  onClick={() => handleScroll('right')}
-                  className="w-8 h-8 rounded-xl bg-line hover:bg-line-strong active:scale-95 border border-line flex items-center justify-center text-sub hover:text-ink transition-all cursor-pointer"
-                  title="Geser ke kanan"
-                >
+                <button onClick={() => handleScroll('right')} className={arrowClass} title="Geser ke kanan">
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
+
+      {/* Timeframe tabs: underline marks the active one instead of a filled pill. */}
+      <div className="flex items-center gap-5 mb-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`relative shrink-0 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+              tab === t.id ? 'text-ink' : 'text-mute hover:text-ink'
+            }`}
+          >
+            {t.label} <span className="text-faint font-normal">({t.count})</span>
+            {tab === t.id && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent" />}
+          </button>
+        ))}
       </div>
 
       {/* Content Rendering: Slider / Carousel Mode vs Grid Mode */}
