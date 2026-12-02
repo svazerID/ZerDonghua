@@ -24,11 +24,17 @@
   --color-ok: var(--c-ok);
   --color-warn: var(--c-warn);
   --color-bad: var(--c-bad);
+  --radius-card: var(--r-card);
+  --radius-btn: var(--r-btn);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
+/* Radius scale: cards/panels 12px, controls 8px. Anything else is an exception
+ * (pills/indicators use rounded-full) so there is no rounded-xl/2xl/3xl drift. */
 :root {
+  --r-card: 12px;
+  --r-btn: 8px;
   --c-canvas: #fafafa;
   --c-surface: #ffffff;
   --c-elevated: #f4f4f5;
@@ -80,6 +86,22 @@
 
   * {
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Brand the browser surfaces too: focus ring, selection, caret. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--c-accent-soft);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--c-accent);
+    color: #fff;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--c-accent-soft);
   }
 
   ::-webkit-scrollbar {
