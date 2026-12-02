@@ -449,9 +449,9 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
 
               {!selectedGenre && (
                 <Suspense fallback={<div className="h-48" />}>
-                <>
+                <div className="space-y-8 sm:space-y-12">
                   {/* Continue Watching Section */}
-                  <Reveal>
+                  <Reveal delay={0}>
                     <ContinueWatchingSection
                       history={watchHistory}
                       onResume={(item) => handleWatch(item.slug, item.title)}
@@ -462,7 +462,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
 
                   {/* Curated Recommendations Masterpiece Rail (Slide ke samping) */}
                   {homeData?.recommendations && homeData.recommendations.length > 0 && (
-                    <Reveal>
+                    <Reveal delay={0.04}>
                       <FeaturedRail
                         recommendations={homeData.recommendations}
                         onSelect={handleOpenDetail}
@@ -474,7 +474,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
                   )}
 
                   {/* In-Page Interactive Daily Release Schedule */}
-                  <Reveal>
+                  <Reveal delay={0.08}>
                     <HomeScheduleSection
                       onSelect={handleOpenDetail}
                       onWatch={handleWatch}
@@ -485,7 +485,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
 
                   {/* Popular & Trending Rankings (Multi-Timeframe Top 10) */}
                   {homeData?.popularToday && homeData.popularToday.length > 0 && (
-                    <Reveal>
+                    <Reveal delay={0.12}>
                       <PopularSliderSection
                         popularToday={homeData.popularToday}
                         donghuaPopular={homeData.donghuaPopular}
@@ -499,7 +499,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
 
                   {/* Sedang Tayang (Ongoing Series Showcase) */}
                   {homeData?.donghuaBaru && homeData.donghuaBaru.length > 0 && (
-                    <Reveal>
+                    <Reveal delay={0.16}>
                       <OngoingSliderSection
                         donghuaBaru={homeData.donghuaBaru}
                         onSelect={(item) => handleOpenDetail(item.slug)}
@@ -512,7 +512,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
 
                   {/* Latest Released Episodes Feed */}
                   {homeData?.latestRelease && homeData.latestRelease.length > 0 && (
-                    <Reveal>
+                    <Reveal delay={0.16}>
                       <LatestUpdatedSection
                         latestRelease={homeData.latestRelease}
                         onSelect={(item) => handleOpenDetail(item.slug)}
@@ -526,7 +526,7 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
                   {/* Rail terpisah per genre — slider kartu + panah prev/next */}
                   {['action', 'cultivation', 'fantasy', 'isekai'].map((slug) => (
                     <Suspense key={slug} fallback={<div className="h-48" />}>
-                      <Reveal>
+                      <Reveal delay={0.16}>
                         <GenreRailSection
                           genreSlug={slug}
                           onSelect={(item) => handleOpenDetail(item.slug)}
@@ -539,13 +539,13 @@ export function App({ initialHomeData }: { initialHomeData?: DonghuaHomeData | n
                   ))}
 
                   {/* Portal Status & Quality Features Banner */}
-                  <Reveal>
+                  <Reveal delay={0.16}>
                     <PortalStatsBanner
                       onOpenSchedule={() => setScheduleOpen(true)}
                       totalGenres={homeData?.genres?.length || 26}
                     />
                   </Reveal>
-                </>
+                </div>
                 </Suspense>
               )}
             </div>
