@@ -11,6 +11,8 @@ interface MobileBottomNavProps {
   onOpenWatchlist: () => void;
 }
 
+// Floating dock: the shadow is the one place elevation is allowed, because the
+// bar physically sits above the page content.
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   activeTab,
   bookmarkCount,
@@ -19,110 +21,50 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onOpenSchedule,
   onOpenWatchlist,
 }) => {
+  const items = [
+    { id: 'home', label: 'Beranda', icon: Home, onClick: onNavigateHome, title: 'Beranda' },
+    { id: 'search', label: 'Cari', icon: Search, onClick: onOpenSearch, title: 'Cari Donghua' },
+    { id: 'schedule', label: 'Jadwal', icon: Calendar, onClick: onOpenSchedule, title: 'Jadwal Rilis' },
+    { id: 'watchlist', label: 'Watchlist', icon: Bookmark, onClick: onOpenWatchlist, title: 'Watchlist & Riwayat' },
+  ] as const;
+
   return (
     <nav
       id="mobile-bottom-nav"
       aria-label="Mobile Bottom Navigation"
       className="fixed bottom-0 left-0 right-0 z-40 md:hidden px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none"
     >
-      {/* Floating Bottom Nav Container */}
-      <div className="max-w-md mx-auto pointer-events-auto rounded-3xl bg-surface/95 border border-line shadow-lg px-2 py-1.5 flex items-center justify-around">
-        {/* Home Item */}
-        <button
-          onClick={onNavigateHome}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all cursor-pointer select-none active:scale-95 relative ${
-            activeTab === 'home'
-              ? 'text-accent-soft font-bold'
-              : 'text-mute hover:text-ink'
-          }`}
-          title="Beranda"
-        >
-          {activeTab === 'home' && (
-            <motion.span
-              layoutId="nav-active"
-              className="absolute -top-1 w-6 h-1 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            />
-          )}
-          <div
-            className={`p-1 rounded-xl transition-all ${
-              activeTab === 'home' ? 'bg-accent/20 text-accent-soft' : ''
-            }`}
-          >
-            <Home className="w-5 h-5" />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none mt-1">
-            Beranda
-          </span>
-        </button>
-
-        {/* Search Item */}
-        <button
-          onClick={onOpenSearch}
-          className="flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-mute hover:text-ink transition-all cursor-pointer select-none active:scale-95 group relative"
-          title="Cari Donghua"
-        >
-          {activeTab === 'search' && (
-            <motion.span
-              layoutId="nav-active"
-              className="absolute -top-1 w-6 h-1 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            />
-          )}
-          <div className={`p-1 rounded-xl transition-all ${activeTab === 'search' ? 'bg-accent/20 text-accent-soft' : 'group-hover:text-accent-soft group-hover:bg-line'}`}>
-            <Search className="w-5 h-5" />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none mt-1 group-hover:text-ink">
-            Cari
-          </span>
-        </button>
-
-        {/* Schedule Item */}
-        <button
-          onClick={onOpenSchedule}
-          className="flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-mute hover:text-ink transition-all cursor-pointer select-none active:scale-95 group relative"
-          title="Jadwal Rilis"
-        >
-          {activeTab === 'schedule' && (
-            <motion.span
-              layoutId="nav-active"
-              className="absolute -top-1 w-6 h-1 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            />
-          )}
-          <div className={`p-1 rounded-xl transition-all ${activeTab === 'schedule' ? 'bg-accent/20 text-accent-soft' : 'group-hover:text-accent-soft group-hover:bg-line'}`}>
-            <Calendar className="w-5 h-5" />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none mt-1 group-hover:text-ink">
-            Jadwal
-          </span>
-        </button>
-
-        {/* Watchlist / Bookmark Item */}
-        <button
-          onClick={onOpenWatchlist}
-          className="flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-mute hover:text-ink transition-all cursor-pointer select-none active:scale-95 group relative"
-          title="Watchlist & Riwayat"
-        >
-          {activeTab === 'watchlist' && (
-            <motion.span
-              layoutId="nav-active"
-              className="absolute -top-1 w-6 h-1 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            />
-          )}
-          <div className={`p-1 rounded-xl transition-all relative ${activeTab === 'watchlist' ? 'bg-accent/20 text-accent-soft' : 'group-hover:text-accent-soft group-hover:bg-line'}`}>
-            <Bookmark className="w-5 h-5" />
-            {bookmarkCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-accent border border-line-strong text-white text-[9px] font-black flex items-center justify-center shadow-md">
-                {bookmarkCount > 99 ? '99+' : bookmarkCount}
+      <div className="max-w-md mx-auto pointer-events-auto rounded-card bg-surface border border-line shadow-lg px-2 py-1.5 flex items-center justify-around">
+        {items.map(({ id, label, icon: Icon, onClick, title }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              onClick={onClick}
+              className={`relative flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-btn transition-colors cursor-pointer select-none active:scale-95 ${
+                active ? 'text-accent-soft font-bold' : 'text-mute hover:text-ink'
+              }`}
+              title={title}
+            >
+              {active && (
+                <motion.span
+                  layoutId="nav-active"
+                  className="absolute -top-1 w-6 h-1 rounded-full bg-accent"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+              <span className="relative p-1">
+                <Icon className="w-5 h-5" />
+                {id === 'watchlist' && bookmarkCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-accent text-white text-[9px] font-black flex items-center justify-center">
+                    {bookmarkCount > 99 ? '99+' : bookmarkCount}
+                  </span>
+                )}
               </span>
-            )}
-          </div>
-          <span className="text-[10px] tracking-tight leading-none mt-1 group-hover:text-ink">
-            Watchlist
-          </span>
-        </button>
+              <span className="text-[10px] tracking-tight leading-none mt-1">{label}</span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );
