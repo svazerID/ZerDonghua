@@ -76,7 +76,7 @@ export const GenreRailSection: React.FC<GenreRailSectionProps> = ({
     'w-8 h-8 rounded-btn border border-line text-sub hover:border-line-strong hover:text-ink flex items-center justify-center transition-colors cursor-pointer';
 
   return (
-    <section id={`genre-${genreSlug}`}>
+    <section id={`genre-${genreSlug}`} className="js-only">
       <SectionHeading
         title={`Genre ${genreTitle(genreSlug)}`}
         description={!loading && items.length > 0 ? `${items.length} judul` : undefined}

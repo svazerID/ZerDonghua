@@ -69,7 +69,7 @@ export const HomeScheduleSection: React.FC<HomeScheduleSectionProps> = ({
   const todayEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayIndex];
 
   return (
-    <section id="schedule-section" className="py-6 sm:py-8">
+    <section id="schedule-section" className="js-only py-6 sm:py-8">
       <SectionHeading
         title="Jadwal Rilis Mingguan"
         description="Waktu tayang dan jadwal siaran donghua terbaru setiap hari"

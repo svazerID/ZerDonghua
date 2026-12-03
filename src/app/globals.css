@@ -123,3 +123,34 @@
     background: var(--c-accent);
   }
 }
+
+/* Home-section entrance. Kept in CSS so it also plays without JS and cannot
+ * strand a section at opacity 0. */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-in {
+  animation: reveal-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-in {
+    animation: none;
+  }
+}
+
+/* Sections whose content is fetched by the client. Without JS they can only
+ * render their skeleton, which reads as a large empty block. */
+@media (scripting: none) {
+  .js-only {
+    display: none;
+  }
+}

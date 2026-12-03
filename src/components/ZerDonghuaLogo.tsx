@@ -23,7 +23,7 @@ export const ZerDonghuaLogo: React.FC<ZerDonghuaLogoProps> = ({
 
   const titleSizeMap = {
     sm: 'text-lg',
-    md: 'text-xl',
+    md: 'text-base sm:text-lg md:text-xl',
     lg: 'text-2xl',
     xl: 'text-3xl'
   };
@@ -74,7 +74,7 @@ export const ZerDonghuaLogo: React.FC<ZerDonghuaLogoProps> = ({
           )}
         </div>
         {showSubtitle && (
-          <p className="text-[10px] sm:text-[11px] text-mute font-medium tracking-wide mt-0.5">
+          <p className="text-[10px] sm:text-[11px] text-mute font-medium tracking-wide mt-0.5 whitespace-nowrap">
             Streaming Donghua Sub Indo
           </p>
         )}

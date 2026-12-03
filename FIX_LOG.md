@@ -1,3 +1,64 @@
+# FIX_LOG — Ruang hitam kosong di beranda
+
+**Tanggal:** 2026-12-03
+**Komponen:** `src/components/Reveal.tsx`, `src/app/globals.css`, `src/App.tsx`,
+`src/components/GenreRailSection.tsx`, `src/components/HomeScheduleSection.tsx`,
+`src/components/PortalStatsBanner.tsx`, `src/components/Header.tsx`,
+`src/components/ZerDonghuaLogo.tsx`
+**Severity:** High (homepage tampak kosong / tidak bisa dibaca)
+
+---
+
+## Symptom
+Laporan: "masih ada ruang hitam kosong" di beranda. Screenshot user menunjukkan
+halaman berhenti tepat setelah banner statistik, status jaringan `0,0 KB/s`.
+
+## Root Cause (3, semuanya nyata)
+1. `Reveal` merender `opacity:0; translateY(12px)` dari server dan baru
+   menghapusnya lewat `IntersectionObserver`. Kalau JS lambat/mati, atau user
+   melompat scroll melewati elemen, wrapper tetap transparan dan menyisakan
+   tinggi kosong. Terukur 12 elemen `opacity:0` di dalam viewport.
+2. Semua section beranda + footer di-`lazy()`, jadi HTML tanpa JS berhenti
+   setelah `spotlight` (1 `<section>` di DOM) dan `fallback={<div h-48/>}`
+   menyisakan blok kosong 192px per section.
+3. `main` punya `pb-24` (96px) *dan* footer `mt-16` (64px) di mobile, padahal
+   footer sudah punya `pb-24` untuk bottom nav → celah 160px di akhir halaman.
+
+## Fix
+- `Reveal` kini hanya membungkus anak dengan kelas `reveal-in`; animasinya
+  `@keyframes` di CSS. Konten selalu `opacity:1` setelah stylesheet dimuat,
+  tidak bisa "nyangkut" karena JS, dan tetap hormati
+  `prefers-reduced-motion`.
+- Section beranda + `Footer` diimpor eager (total ~16 kB gzip). Semua
+  `Suspense fallback={<div h-48/>}` dihapus. Modal (`WeeklySchedule`,
+  `WatchlistDrawer`, `SearchModal`, `WatchModal`, `DetailsModal`) tetap
+  code-split / eager sesuai kebutuhan SSR.
+- `main` tidak lagi memakai `pb-24 md:pb-0`; jarak ke bottom nav cukup dari
+  footer.
+- Rail genre dan jadwal mengambil data di klien, jadi hanya skeleton kosong
+  tanpa JS: diberi kelas `js-only` dan disembunyikan lewat
+  `@media (scripting: none)`.
+- `PortalStatsBanner`: `min-w-0` + `text-sm` di mobile supaya label
+  "Multi-Server HD"/"Jadwal Mingguan" tidak terpotong.
+- Tagline logo disembunyikan di bawah `sm` (bertabrakan dengan tombol search
+  di layar 350px) dan `whitespace-nowrap`. Wordmark `size="md"` turun ke
+  `text-base` di mobile, dan ikon Jadwal di header disembunyikan di bawah
+  380px karena bottom dock sudah menyediakan Jadwal.
+
+## Verification
+- `npm run build` sukses, `node --test src/lib/routing.test.ts` (6 pass) dan
+  `src/lib/mirrors.test.ts` (8 pass).
+- HTML `next start`: 11 `<section>`, footer ada, `opacity:0` = 0, `h-48` = 0.
+- Headless Chrome 390px: tanpa JS, IntersectionObserver dihapus, fast-scroll,
+  dan network 400 kbps → tidak ada node transparan (`nodes: []`), footer
+  `opacity` 1, gap antar section 32px, tidak ada celah ekor 160px.
+
+## Catatan
+- `npm run lint` tidak bisa dipakai sebagai gate: `next lint` membuka prompt
+  setup ESLint di repo ini.
+
+---
+
 # FIX_LOG — Deep link SSR, 404 sungguhan, pencarian deterministik, riwayat menonton
 
 **Tanggal:** 2026-12-02

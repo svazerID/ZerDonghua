@@ -16,15 +16,18 @@ const WatchlistDrawer = lazy(() => import('./components/WatchlistDrawer').then(m
 import { DetailsModal } from './components/DetailsModal';
 import { WatchModal } from './components/WatchModal';
 import { SearchModal } from './components/SearchModal';
-// Below-the-fold sections are code-split so the initial bundle stays light.
-const HomeScheduleSection = lazy(() => import('./components/HomeScheduleSection').then(m => ({ default: m.HomeScheduleSection })));
-const HomeGenreShowcase = lazy(() => import('./components/HomeGenreShowcase').then(m => ({ default: m.HomeGenreShowcase })));
-const GenreRailSection = lazy(() => import('./components/GenreRailSection').then(m => ({ default: m.GenreRailSection })));
-const PopularSliderSection = lazy(() => import('./components/PopularSliderSection').then(m => ({ default: m.PopularSliderSection })));
-const OngoingSliderSection = lazy(() => import('./components/OngoingSliderSection').then(m => ({ default: m.OngoingSliderSection })));
-const LatestUpdatedSection = lazy(() => import('./components/LatestUpdatedSection').then(m => ({ default: m.LatestUpdatedSection })));
-const PortalStatsBanner = lazy(() => import('./components/PortalStatsBanner').then(m => ({ default: m.PortalStatsBanner })));
-const Footer = lazy(() => import('./components/Footer').then(m => ({ default: m.Footer })));
+// Home sections render on the server: splitting them out meant a slow or
+// failed bundle left 192px-empty holes down the page and no catalog at all
+// without JS. They are ~16 kB gzip together, which is cheaper than a blank
+// homepage. Only the modals below stay code-split.
+import { HomeScheduleSection } from './components/HomeScheduleSection';
+import { HomeGenreShowcase } from './components/HomeGenreShowcase';
+import { GenreRailSection } from './components/GenreRailSection';
+import { PopularSliderSection } from './components/PopularSliderSection';
+import { OngoingSliderSection } from './components/OngoingSliderSection';
+import { LatestUpdatedSection } from './components/LatestUpdatedSection';
+import { PortalStatsBanner } from './components/PortalStatsBanner';
+import { Footer } from './components/Footer';
 import { donghuaApi } from './services/donghuaApi';
 import { viewKindForSlug } from './lib/routing';
 import {
@@ -421,7 +424,7 @@ export function App({
       />
 
       {/* Main App Content Body */}
-      <main className="flex-1 z-10 pb-24 md:pb-0">
+      <main className="flex-1 z-10">
         {loading && !homeData ? (
           <div className="py-48 flex flex-col items-center justify-center space-y-4">
             <div className="w-12 h-12 rounded-full border-4 border-accent border-t-transparent animate-spin" />
@@ -469,21 +472,18 @@ export function App({
 
               {/* Genre Filter Results View if Selected: Rich Dynamic In-Home Genre Showcase */}
               {selectedGenre && (
-                <Suspense fallback={null}>
-                  <HomeGenreShowcase
-                    selectedGenre={selectedGenre}
-                    genres={homeData?.genres || []}
-                    onSelectGenre={handleSelectGenre}
-                    onSelect={(item) => handleOpenDetail(item.slug)}
-                    onWatch={(item) => handleWatch(item.slug, item.title)}
-                    onToggleBookmark={handleToggleBookmark}
-                    isBookmarked={isBookmarked}
-                  />
-                </Suspense>
+                <HomeGenreShowcase
+                  selectedGenre={selectedGenre}
+                  genres={homeData?.genres || []}
+                  onSelectGenre={handleSelectGenre}
+                  onSelect={(item) => handleOpenDetail(item.slug)}
+                  onWatch={(item) => handleWatch(item.slug, item.title)}
+                  onToggleBookmark={handleToggleBookmark}
+                  isBookmarked={isBookmarked}
+                />
               )}
 
               {!selectedGenre && (
-                <Suspense fallback={<div className="h-48" />}>
                 <div className="space-y-8 sm:space-y-12">
                   {/* Continue Watching Section */}
                   <Reveal delay={0}>
@@ -560,17 +560,15 @@ export function App({
 
                   {/* Rail terpisah per genre — slider kartu + panah prev/next */}
                   {['action', 'cultivation', 'fantasy', 'isekai'].map((slug) => (
-                    <Suspense key={slug} fallback={<div className="h-48" />}>
-                      <Reveal delay={0.16}>
-                        <GenreRailSection
-                          genreSlug={slug}
-                          onSelect={(item) => handleOpenDetail(item.slug)}
-                          onWatch={(item) => handleWatch(item.slug, item.title)}
-                          onToggleBookmark={handleToggleBookmark}
-                          isBookmarked={isBookmarked}
-                        />
-                      </Reveal>
-                    </Suspense>
+                    <Reveal key={slug} delay={0.16}>
+                      <GenreRailSection
+                        genreSlug={slug}
+                        onSelect={(item) => handleOpenDetail(item.slug)}
+                        onWatch={(item) => handleWatch(item.slug, item.title)}
+                        onToggleBookmark={handleToggleBookmark}
+                        isBookmarked={isBookmarked}
+                      />
+                    </Reveal>
                   ))}
 
                   {/* Portal Status & Quality Features Banner */}
@@ -581,7 +579,6 @@ export function App({
                     />
                   </Reveal>
                 </div>
-                </Suspense>
               )}
             </div>
           </>
@@ -589,15 +586,13 @@ export function App({
       </main>
 
       {/* Footer */}
-      <Suspense fallback={null}>
-        <Reveal>
-          <Footer
-            genres={homeData?.genres || []}
-            onSelectGenre={handleSelectGenre}
-            onOpenSchedule={() => setScheduleOpen(true)}
-          />
-        </Reveal>
-      </Suspense>
+      <Reveal>
+        <Footer
+          genres={homeData?.genres || []}
+          onSelectGenre={handleSelectGenre}
+          onOpenSchedule={() => setScheduleOpen(true)}
+        />
+      </Reveal>
 
       {/* Interactive Modals */}
       <Suspense fallback={null}>

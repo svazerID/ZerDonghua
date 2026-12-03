@@ -75,7 +75,13 @@ export const Header: React.FC<HeaderProps> = ({
             className="text-left cursor-pointer rounded-btn min-w-0"
             title="ZerDonghua Home"
           >
-            <ZerDonghuaLogo size="md" showBadge={false} />
+            {/* Tagline only fits next to the action cluster on wide screens;
+                on a 350px phone it collided with the search button. */}
+            <ZerDonghuaLogo
+              size="md"
+              showBadge={false}
+              className="[&>div>p]:hidden sm:[&>div>p]:block"
+            />
           </button>
 
           {/* Desktop Navigation Links: an underline marks the section, not a filled pill. */}
@@ -135,10 +141,12 @@ export const Header: React.FC<HeaderProps> = ({
             </kbd>
           </button>
 
-          {/* Schedule Button (Mobile/Tablet quick icon) */}
+          {/* Schedule Button (Mobile/Tablet quick icon) — hidden on tiny
+              phones: the bottom dock already has Jadwal, and the extra icon
+              squeezed the wordmark against the search box at 350px. */}
           <button
             onClick={onOpenSchedule}
-            className="md:hidden p-2.5 rounded-btn border border-line text-ok hover:border-line-strong transition-colors cursor-pointer"
+            className="hidden min-[380px]:flex md:hidden p-2.5 rounded-btn border border-line text-ok hover:border-line-strong transition-colors cursor-pointer"
             title="Jadwal Rilis Donghua"
           >
             <Calendar className="w-4 h-4" />
